@@ -542,8 +542,8 @@ interface LeaderboardProps {
  */
 function Leaderboard({ entries, onClear }: LeaderboardProps): ReactElement {
   return (
-    <div className="w-full sm:flex-1 bg-white rounded-3xl shadow-lg border border-violet-100 p-6 flex flex-col">
-      <div className="flex items-center justify-between mb-4">
+    <div className="w-full sm:flex-1 bg-white rounded-3xl shadow-lg border border-violet-100 p-6 flex flex-col min-h-0 overflow-hidden">
+      <div className="flex items-center justify-between mb-4 shrink-0">
         <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
           Fastest times
         </h2>
@@ -562,7 +562,7 @@ function Leaderboard({ entries, onClear }: LeaderboardProps): ReactElement {
           Answer questions correctly to set records!
         </p>
       ) : (
-        <ol className="space-y-2">
+        <ol className="space-y-2 overflow-y-auto flex-1 min-h-0 pr-1">
           {entries.map(({ label, ms }, i) => {
             const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : null;
             return (
