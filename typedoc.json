@@ -1,0 +1,17 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/App.tsx"],
+  "out": "docs",
+  "name": "Basic Maths",
+  "readme": "README.md",
+  "includeVersion": true,
+  "navigationLinks": {
+    "GitHub": "https://github.com/your-username/basic-maths"
+  },
+  "categorizeByGroup": true,
+  "groupOrder": ["Functions", "Interfaces", "Type Aliases", "Variables", "*"],
+  "excludePrivate": false,
+  "excludeInternal": false,
+  "plugin": ["typedoc-plugin-markdown"],
+  "cleanOutputDir": true
+}
