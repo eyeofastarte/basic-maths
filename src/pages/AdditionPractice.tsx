@@ -436,17 +436,21 @@ function QuestionCard({
 }: QuestionCardProps): ReactElement {
   const borderColor =
     status === "correct"
-      ? "border-green-400"
+      ? "border-green-500"
       : status === "wrong"
       ? "border-red-400"
       : "border-violet-300";
 
-  const inputBg =
+  /** Correct: only the border turns green; fill stays neutral so the field does not “close” or shift. */
+  const inputFill =
+    status === "wrong" ? "bg-red-50 text-red-700" : "bg-white text-gray-800";
+
+  const focusRing =
     status === "correct"
-      ? "bg-green-50 text-green-700"
+      ? "focus:border-green-500 focus:ring-4 focus:ring-green-100"
       : status === "wrong"
-      ? "bg-red-50 text-red-700"
-      : "bg-white text-gray-800";
+      ? "focus:border-red-500 focus:ring-4 focus:ring-red-100"
+      : "focus:border-violet-500 focus:ring-4 focus:ring-violet-100";
 
   const timerColor =
     status === "correct"
@@ -483,7 +487,7 @@ function QuestionCard({
           value={input}
           onChange={onInputChange}
           placeholder="?"
-          disabled={status === "correct"}
+          readOnly={status === "correct"}
           aria-label="Your answer"
           autoComplete="off"
           autoCorrect="off"
@@ -491,10 +495,10 @@ function QuestionCard({
           spellCheck={false}
           className={[
             "w-full text-center text-4xl font-bold py-5 px-4 rounded-2xl border-2",
-            "outline-none transition-all duration-200",
-            "focus:border-violet-500 focus:ring-4 focus:ring-violet-100",
+            "outline-none transition-[border-color,box-shadow] duration-200",
+            focusRing,
             borderColor,
-            inputBg,
+            inputFill,
           ].join(" ")}
         />
 
@@ -625,7 +629,7 @@ export function AdditionPractice(): ReactElement {
   const inputRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
 
   /** Timestamp when the current question was shown. Ref avoids re-renders. */
-  const questionStartTime = useRef<number>(Date.now());
+  const questionStartTime = useRef<number>(0);
 
   /**
    * The selection that was active just before "Select all" was triggered.
@@ -638,7 +642,7 @@ export function AdditionPractice(): ReactElement {
   /** Reset timer and re-focus input on each new question or config close. */
   useEffect(() => {
     questionStartTime.current = Date.now();
-    setElapsed(0);
+    queueMicrotask(() => setElapsed(0));
     if (!showConfig) inputRef.current?.focus();
   }, [question, showConfig]);
 
@@ -727,6 +731,7 @@ export function AdditionPractice(): ReactElement {
     setScore((s) => s + 1);
     setStreak((s) => s + 1);
     setTotal((t) => t + 1);
+    queueMicrotask(() => inputRef.current?.focus());
     advanceQuestion();
   }
 
