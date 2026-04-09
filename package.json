@@ -12,6 +12,10 @@
     "docs:watch": "typedoc --watch"
   },
   "dependencies": {
+    "convert-units": "^2.3.4",
+    "fraction.js": "^5.3.4",
+    "function-plot": "^1.25.3",
+    "mathjs": "^15.2.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-helmet-async": "^3.0.0",

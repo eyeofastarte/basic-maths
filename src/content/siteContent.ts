@@ -28,11 +28,11 @@ export interface YearOutline {
 
 /** Home page SEO copy. */
 export const homeSeo = {
-  title: "Free maths practice and guides for students",
+  title: "Free maths practice, tools, and guides for students",
   description:
-    "Practice single-digit addition and explore maths topics from number sense to calculus. Year-by-year curriculum outlines for Years 1–12 (Australia-style progression).",
+    "Practice single-digit addition, use free calculators (scientific, graphing, fractions, percentages, units), and explore maths topics from number sense to calculus. Year 1–12 curriculum outlines (Australia-style progression).",
   keywords:
-    "maths practice, addition practice, primary maths, secondary maths, curriculum, Australia maths, free worksheets alternative",
+    "maths practice, online calculator, graphing calculator, fraction calculator, unit converter, addition practice, primary maths, secondary maths, curriculum, Australia maths",
 } as const;
 
 /** Ten topic guides covering major maths areas. */

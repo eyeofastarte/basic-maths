@@ -16,6 +16,8 @@ import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { TopicPage } from "./pages/TopicPage";
 import { TopicsIndexPage } from "./pages/TopicsIndexPage";
+import { ToolsIndexPage } from "./pages/ToolsIndexPage";
+import { ToolsRouterPage } from "./pages/ToolsRouterPage";
 import { YearPage } from "./pages/YearPage";
 import { YearsIndexPage } from "./pages/YearsIndexPage";
 
@@ -34,6 +36,8 @@ export default function App(): ReactElement {
             <Route path="practice" element={<AdditionPractice />} />
             <Route path="topics" element={<TopicsIndexPage />} />
             <Route path="topics/:slug" element={<TopicPage />} />
+            <Route path="tools" element={<ToolsIndexPage />} />
+            <Route path="tools/:slug" element={<ToolsRouterPage />} />
             <Route path="years" element={<YearsIndexPage />} />
             <Route path="years/:year" element={<YearPage />} />
             <Route path="404" element={<NotFoundPage />} />

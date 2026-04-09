@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { SeoHead } from "../components/SeoHead";
 import { getSiteUrl, SITE_NAME } from "../seo/siteMeta";
 import { homeSeo, TOPICS, YEAR_OUTLINES } from "../content/siteContent";
+import { MATH_TOOLS } from "../content/mathTools";
 
 /**
  * Marketing-style home with links into practice, topics, and year outlines.
@@ -44,8 +45,9 @@ export function HomePage(): ReactElement {
             Learn maths with clarity
           </h1>
           <p className="mt-4 text-lg text-gray-600 leading-relaxed">
-            Drill single-digit addition, read friendly topic guides from number sense to calculus,
-            and browse year-by-year outlines for Years 1–12—all in one place.
+            Drill single-digit addition, use calculators and converters in your browser, read friendly
+            topic guides from number sense to calculus, and browse year-by-year outlines for Years
+            1–12—all in one place.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -55,6 +57,12 @@ export function HomePage(): ReactElement {
               Start addition practice
             </Link>
             <Link
+              to="/tools"
+              className="inline-flex items-center justify-center rounded-2xl border-2 border-violet-200 bg-white px-6 py-3 text-violet-700 font-semibold hover:bg-violet-50 transition-colors"
+            >
+              Open maths tools
+            </Link>
+            <Link
               to="/topics"
               className="inline-flex items-center justify-center rounded-2xl border-2 border-violet-200 bg-white px-6 py-3 text-violet-700 font-semibold hover:bg-violet-50 transition-colors"
             >
@@ -62,6 +70,30 @@ export function HomePage(): ReactElement {
             </Link>
           </div>
         </div>
+
+        <section className="mt-16" aria-labelledby="tools-heading">
+          <div className="flex items-end justify-between gap-4 flex-wrap">
+            <h2 id="tools-heading" className="text-2xl font-bold text-gray-900">
+              Popular maths tools
+            </h2>
+            <Link to="/tools" className="text-sm font-medium text-violet-600 hover:underline">
+              All tools →
+            </Link>
+          </div>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {MATH_TOOLS.map((t) => (
+              <li key={t.slug}>
+                <Link
+                  to={`/tools/${t.slug}`}
+                  className="block h-full rounded-2xl border border-violet-100 bg-white p-5 shadow-sm hover:border-violet-200 hover:shadow-md transition-all"
+                >
+                  <h3 className="font-semibold text-violet-800">{t.title}</h3>
+                  <p className="mt-2 text-sm text-gray-600 line-clamp-2">{t.summary}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section className="mt-16" aria-labelledby="topics-heading">
           <div className="flex items-end justify-between gap-4 flex-wrap">

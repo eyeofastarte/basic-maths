@@ -11,6 +11,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://basic-maths.example/tools</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://basic-maths.example/topics</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -69,6 +74,31 @@
     <loc>https://basic-maths.example/topics/calculus-intro</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://basic-maths.example/tools/scientific-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://basic-maths.example/tools/graphing-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://basic-maths.example/tools/fraction-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://basic-maths.example/tools/percentage-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://basic-maths.example/tools/unit-converter</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
   <url>
     <loc>https://basic-maths.example/years/1</loc>

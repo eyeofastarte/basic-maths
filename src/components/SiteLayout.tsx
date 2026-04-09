@@ -50,6 +50,9 @@ export function SiteLayout(): ReactElement {
             <NavLink to="/practice" className={navLinkClass}>
               Practice
             </NavLink>
+            <NavLink to="/tools" className={navLinkClass}>
+              Tools
+            </NavLink>
             <NavLink to="/topics" className={navLinkClass}>
               Topics
             </NavLink>
@@ -84,6 +87,9 @@ export function SiteLayout(): ReactElement {
                 onClick={() => setMobileOpen(false)}
               >
                 Practice
+              </NavLink>
+              <NavLink to="/tools" className={navLinkClass} onClick={() => setMobileOpen(false)}>
+                Tools
               </NavLink>
               <NavLink to="/topics" className={navLinkClass} onClick={() => setMobileOpen(false)}>
                 Topics
@@ -134,6 +140,9 @@ export function SiteLayout(): ReactElement {
               </Link>
               <Link to="/practice" className="text-violet-600 hover:underline">
                 Practice
+              </Link>
+              <Link to="/tools" className="text-violet-600 hover:underline">
+                Tools
               </Link>
             </nav>
           </div>
