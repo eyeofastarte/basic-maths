@@ -13,8 +13,9 @@
  * receive props and call callbacks, holding no state of their own.
  *
  * Sub-components defined in this file:
+ *   - `Modal`        — reusable modal dialog with backdrop and Escape-to-close
  *   - `StatsBar`     — live score, streak, accuracy
- *   - `ConfigPanel`  — number picker + mixed-order toggle
+ *   - `ConfigPanel`  — number picker + mixed-order toggle (rendered inside Modal)
  *   - `QuestionCard` — timer, operands, answer input, feedback
  *   - `Leaderboard`  — fastest-times ranking
  *
@@ -27,7 +28,7 @@
  * Android Chrome. `type="number"` alone shows a full keyboard on iOS.
  */
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import type { ChangeEvent, FormEvent, ReactElement, RefObject } from "react";
 
 // ---------------------------------------------------------------------------
@@ -169,6 +170,25 @@ function formatTime(ms: number): string {
 }
 
 // ---------------------------------------------------------------------------
+// Icons
+// ---------------------------------------------------------------------------
+
+/** Gear / settings icon (Heroicons outline). */
+function GearIcon(): ReactElement {
+  return (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+      />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // StatsBar
 // ---------------------------------------------------------------------------
 
@@ -205,6 +225,94 @@ function StatsBar({ score, streak, accuracy }: StatsBarProps): ReactElement {
 }
 
 // ---------------------------------------------------------------------------
+// Modal
+// ---------------------------------------------------------------------------
+
+interface ModalProps {
+  /** Whether the modal is visible. */
+  open: boolean;
+  /** Called when the user dismisses the modal (backdrop click or Escape). */
+  onClose: () => void;
+  /** Accessible title shown in the modal header. */
+  title: string;
+  /** Modal body content. */
+  children: ReactElement | ReactElement[];
+}
+
+/**
+ * Reusable modal dialog with a semi-transparent backdrop.
+ *
+ * Behaviour:
+ * - Clicking the backdrop closes the modal.
+ * - Pressing Escape closes the modal.
+ * - Focus is moved to the modal container on open so keyboard users can
+ *   immediately interact with the content.
+ * - The backdrop uses `aria-hidden` so screen readers only see the dialog.
+ *
+ * @remarks
+ * Renders nothing when `open` is `false`, so callers don't need to
+ * conditionally render `<Modal>` themselves.
+ */
+function Modal({ open, onClose, title, children }: ModalProps): ReactElement | null {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    containerRef.current?.focus();
+
+    function handleKey(e: globalThis.KeyboardEvent): void {
+      if (e.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        onClick={onClose}
+      />
+
+      {/* Dialog */}
+        <div
+          ref={containerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-title"
+          tabIndex={-1}
+          className="relative z-10 w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-violet-100 p-6 outline-none"
+        >
+        {/* Header */}
+        <div className="flex items-center justify-between mb-5">
+          <h2
+            id="modal-title"
+            className="text-base font-semibold text-gray-700 uppercase tracking-wide"
+          >
+            {title}
+          </h2>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer rounded-lg p-1 -mr-1 focus:outline-none focus:ring-2 focus:ring-violet-400"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // ConfigPanel
 // ---------------------------------------------------------------------------
 
@@ -217,7 +325,7 @@ interface ConfigPanelProps {
 }
 
 /**
- * Collapsible configuration panel.
+ * Configuration panel rendered inside a {@link Modal}.
  *
  * Shows a 9-tile number picker (9→1, reverse order so the largest is top-left)
  * and a mixed-order toggle switch. Each number tile is an accessible
@@ -231,12 +339,10 @@ function ConfigPanel({
   onToggleMixedOrder,
 }: ConfigPanelProps): ReactElement {
   return (
-    <div id="config-panel" className="bg-white rounded-3xl shadow-lg border border-violet-100 p-6">
+    <div>
       {/* Number picker header */}
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
-          Include numbers
-        </h2>
+        <p className="text-sm font-medium text-gray-600">Include numbers</p>
         <button
           onClick={onToggleAll}
           className="text-xs text-violet-500 hover:text-violet-700 font-medium transition-colors cursor-pointer"
@@ -527,6 +633,12 @@ export default function App(): ReactElement {
   /** Timestamp when the current question was shown. Ref avoids re-renders. */
   const questionStartTime = useRef<number>(Date.now());
 
+  /**
+   * The selection that was active just before "Select all" was triggered.
+   * Stored so "Deselect all" can restore it rather than resetting to `[1]`.
+   */
+  const preSelectAllSnapshot = useRef<number[]>([]);
+
   // --- Effects --------------------------------------------------------------
 
   /** Reset timer and re-focus input on each new question or config close. */
@@ -548,6 +660,31 @@ export default function App(): ReactElement {
   // --- Handlers -------------------------------------------------------------
 
   /**
+   * Records `timeTaken` for `label` in `fastestTimes` if it beats the
+   * existing record (or no record exists yet).
+   */
+  function recordTime(label: string, timeTaken: number): void {
+    setFastestTimes((prev) => {
+      const existing = prev[label];
+      return existing === undefined || timeTaken < existing
+        ? { ...prev, [label]: timeTaken }
+        : prev;
+    });
+  }
+
+  /**
+   * Clears the input and advances to the next question after
+   * {@link FEEDBACK_DELAY_MS}.
+   */
+  function advanceQuestion(): void {
+    setTimeout(() => {
+      setQuestion(generateQuestion(included, mixedOrder));
+      setInput("");
+      setStatus("idle");
+    }, FEEDBACK_DELAY_MS);
+  }
+
+  /**
    * Toggles a number in/out of `included`.
    * Guards against emptying the selection — the last number cannot be removed.
    */
@@ -561,11 +698,20 @@ export default function App(): ReactElement {
     );
   }
 
-  /** Selects all numbers, or resets to `[1]` if all are already selected. */
+  /**
+   * Selects all numbers, or restores the previous selection if all are already
+   * selected. The pre-"Select all" selection is saved in `preSelectAllSnapshot`
+   * so "Deselect all" is a true undo rather than a reset to a hardcoded value.
+   */
   function toggleAll(): void {
-    setIncluded((prev) =>
-      prev.length === ALL_NUMBERS.length ? [1] : [...ALL_NUMBERS]
-    );
+    setIncluded((prev) => {
+      if (prev.length === ALL_NUMBERS.length) {
+        const restored = preSelectAllSnapshot.current;
+        return restored.length > 0 ? restored : [1];
+      }
+      preSelectAllSnapshot.current = prev;
+      return [...ALL_NUMBERS];
+    });
   }
 
   /**
@@ -580,27 +726,14 @@ export default function App(): ReactElement {
     setInput(val);
 
     const guess = parseInt(val, 10);
-    if (!isNaN(guess) && val !== "" && guess === question.answer) {
-      const timeTaken = Date.now() - questionStartTime.current;
-      const label = `${question.a}+${question.b}`;
+    if (isNaN(guess) || val === "" || guess !== question.answer) return;
 
-      setFastestTimes((prev) => {
-        const existing = prev[label];
-        return existing === undefined || timeTaken < existing
-          ? { ...prev, [label]: timeTaken }
-          : prev;
-      });
-
-      setStatus("correct");
-      setScore((s) => s + 1);
-      setStreak((s) => s + 1);
-      setTotal((t) => t + 1);
-      setTimeout(() => {
-        setQuestion(generateQuestion(included, mixedOrder));
-        setInput("");
-        setStatus("idle");
-      }, FEEDBACK_DELAY_MS);
-    }
+    recordTime(`${question.a}+${question.b}`, Date.now() - questionStartTime.current);
+    setStatus("correct");
+    setScore((s) => s + 1);
+    setStreak((s) => s + 1);
+    setTotal((t) => t + 1);
+    advanceQuestion();
   }
 
   /**
@@ -637,10 +770,14 @@ export default function App(): ReactElement {
 
   const accuracy: number = total === 0 ? 0 : Math.round((score / total) * 100);
 
-  const leaderboard: LeaderboardEntry[] = Object.entries(fastestTimes)
-    .map(([label, ms]) => ({ label, ms }))
-    .sort((a, b) => a.ms - b.ms)
-    .slice(0, 10);
+  const leaderboard: LeaderboardEntry[] = useMemo(
+    () =>
+      Object.entries(fastestTimes)
+        .map(([label, ms]) => ({ label, ms }))
+        .sort((a, b) => a.ms - b.ms)
+        .slice(0, 10),
+    [fastestTimes]
+  );
 
   // --- Render ---------------------------------------------------------------
 
@@ -663,27 +800,21 @@ export default function App(): ReactElement {
 
           <StatsBar score={score} streak={streak} accuracy={accuracy} />
 
-          {/* Config toggle button */}
+          {/* Config button — opens the modal */}
           <button
-            onClick={() => setShowConfig((v) => !v)}
-            aria-expanded={showConfig}
-            aria-controls="config-panel"
+            onClick={() => setShowConfig(true)}
             className="w-full py-2.5 rounded-2xl bg-white/70 hover:bg-white border border-violet-100 text-violet-600 text-sm font-medium flex items-center justify-center gap-2 transition-all duration-150 shadow-sm cursor-pointer"
           >
-            <svg
-              className={`w-4 h-4 transition-transform duration-200 ${showConfig ? "rotate-90" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            {showConfig ? "Hide config" : "Configure numbers"}
+            <GearIcon />
+            Configure numbers
           </button>
 
-          {showConfig && (
+          {/* Config modal */}
+          <Modal
+            open={showConfig}
+            onClose={() => setShowConfig(false)}
+            title="Configure numbers"
+          >
             <ConfigPanel
               included={included}
               mixedOrder={mixedOrder}
@@ -691,7 +822,7 @@ export default function App(): ReactElement {
               onToggleAll={toggleAll}
               onToggleMixedOrder={() => setMixedOrder((v) => !v)}
             />
-          )}
+          </Modal>
 
           <QuestionCard
             question={question}
