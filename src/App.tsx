@@ -20,6 +20,13 @@
  *
  * ## Docs
  * Run `npm run docs` to generate HTML documentation into `docs/` via TypeDoc.
+ *
+ * ## Mobile numeric keyboard
+ * The answer input uses `type="text"` + `inputMode="numeric"` + `pattern="[0-9]*"`.
+ * This is the canonical trick to show the numeric keypad (not the full keyboard)
+ * on both iOS Safari and Android Chrome. Using `type="number"` alone shows a
+ * full keyboard on iOS. The `pattern` attribute is what triggers the numeric pad
+ * on iOS specifically.
  */
 
 import { useState, useEffect, useRef } from "react";
@@ -217,19 +224,27 @@ export default function App(): ReactElement {
    * Handles every keystroke in the answer input.
    *
    * On each change:
-   * 1. Resets status to `"idle"` so stale feedback clears immediately.
-   * 2. Parses the current value as an integer.
-   * 3. If the parsed value equals the correct answer, marks as `"correct"`,
+   * 1. Strips any non-digit characters (guards against paste or unexpected input
+   *    since the field is `type="text"` — digits only are enforced here in JS
+   *    rather than relying solely on the `pattern` attribute).
+   * 2. Resets status to `"idle"` so stale feedback clears immediately.
+   * 3. Parses the current value as an integer.
+   * 4. If the parsed value equals the correct answer, marks as `"correct"`,
    *    updates score/streak/total, then schedules an auto-advance after
    *    {@link FEEDBACK_DELAY_MS}.
    *
    * Wrong guesses are NOT penalised here — the user can freely edit their
    * input. Wrong answers are only counted when the form is submitted (Enter).
    *
+   * Note: the input uses `type="text"` + `inputMode="numeric"` + `pattern="[0-9]*"`
+   * rather than `type="number"` because this combination reliably shows the
+   * numeric keypad on iOS Safari, whereas `type="number"` alone does not.
+   *
    * @param e - The synthetic change event from the `<input>`.
    */
   function handleInputChange(e: ChangeEvent<HTMLInputElement>): void {
-    const val = e.target.value;
+    // Strip anything that isn't a digit — guards against paste of non-numeric text
+    const val = e.target.value.replace(/[^0-9]/g, "");
     setStatus("idle");
     setInput(val);
 
@@ -300,12 +315,12 @@ export default function App(): ReactElement {
   // --- Render ---------------------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-violet-100 via-purple-50 to-indigo-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-linear-to-br from-violet-100 via-purple-50 to-indigo-100 flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-sm">
 
         {/* ── Header ─────────────────────────────────────────────────────── */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-violet-700 tracking-tight">
+        <div className="text-center mb-6 sm:mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold text-violet-700 tracking-tight">
             Math Practice
           </h1>
           <p className="text-gray-500 mt-1 text-sm">Addition — numbers 1 to 9</p>
@@ -412,43 +427,54 @@ export default function App(): ReactElement {
         )}
 
         {/* ── Question card ──────────────────────────────────────────────── */}
-        <div className="bg-white rounded-3xl shadow-lg border border-violet-100 p-8">
+        <div className="bg-white rounded-3xl shadow-lg border border-violet-100 p-6 sm:p-8">
           {/* Operands — `question.a` is always the larger value */}
-          <div className="flex items-center justify-center gap-4 mb-8">
-            <span className="text-6xl font-bold text-gray-800">{question.a}</span>
-            <span className="text-4xl font-light text-violet-400">+</span>
-            <span className="text-6xl font-bold text-gray-800">{question.b}</span>
-            <span className="text-4xl font-light text-violet-400">=</span>
-            <span className="text-5xl font-bold text-violet-300">?</span>
+          <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
+            <span className="text-5xl sm:text-6xl font-bold text-gray-800">{question.a}</span>
+            <span className="text-3xl sm:text-4xl font-light text-violet-400">+</span>
+            <span className="text-5xl sm:text-6xl font-bold text-gray-800">{question.b}</span>
+            <span className="text-3xl sm:text-4xl font-light text-violet-400">=</span>
+            <span className="text-4xl sm:text-5xl font-bold text-violet-300">?</span>
           </div>
 
           {/*
             The form exists solely to capture Enter key presses for wrong-answer
             submission. Correct answers are detected in handleInputChange and
             never reach handleSubmit.
+
+            INPUT NOTES FOR FUTURE DEVS:
+            - type="text" is intentional. type="number" shows a full keyboard on
+              iOS Safari instead of the numeric pad.
+            - inputMode="numeric" + pattern="[0-9]*" together trigger the numeric
+              keypad on both iOS and Android.
+            - fontSize must be >= 16px (text-2xl) to prevent iOS Safari from
+              auto-zooming the viewport when the input is focused.
+            - Non-digit characters are stripped in handleInputChange so the text
+              field still only accepts numbers.
           */}
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <input
               ref={inputRef}
-              type="number"
+              type="text"
               inputMode="numeric"
+              pattern="[0-9]*"
               value={input}
               onChange={handleInputChange}
-              placeholder="Your answer"
+              placeholder="?"
               disabled={status === "correct"} // prevent edits during the success flash
               aria-label="Your answer"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
               className={[
-                "w-full text-center text-3xl font-bold py-4 px-4 rounded-2xl border-2",
+                "w-full text-center text-4xl font-bold py-5 px-4 rounded-2xl border-2",
                 "outline-none transition-all duration-200",
+                // text-4xl = 2.25rem = 36px — above the 16px iOS zoom threshold
                 "focus:border-violet-500 focus:ring-4 focus:ring-violet-100",
-                // Remove browser number-input spinners — they look out of place
-                "[appearance:textfield]",
-                "[&::-webkit-outer-spin-button]:appearance-none",
-                "[&::-webkit-inner-spin-button]:appearance-none",
                 borderColor,
                 inputBg,
               ].join(" ")}
-              autoComplete="off"
             />
 
             {status === "correct" && (
@@ -469,9 +495,10 @@ export default function App(): ReactElement {
 
         {/* ── Skip button ────────────────────────────────────────────────── */}
         {/* Skipping does not affect score, streak, or total. */}
+        {/* py-4 gives a 48px+ tap target on mobile (Apple HIG minimum is 44pt) */}
         <button
           onClick={handleNext}
-          className="mt-4 w-full py-3 rounded-2xl text-violet-500 hover:text-violet-700 hover:bg-violet-50 text-sm font-medium transition-all duration-150"
+          className="mt-4 w-full py-4 rounded-2xl text-violet-500 hover:text-violet-700 hover:bg-violet-50 text-sm font-medium transition-all duration-150 active:scale-95"
         >
           Skip question →
         </button>

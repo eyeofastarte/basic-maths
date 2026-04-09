@@ -3,8 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>basic-maths</title>
+    <!--
+      interactive-widget=resizes-content: prevents the viewport from shrinking
+      when the on-screen keyboard opens on Android Chrome, which would push the
+      question card up and cause layout jumps.
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <!-- Colours the browser chrome / status bar on mobile to match the app -->
+    <meta name="theme-color" content="#ede9fe" />
+    <title>Math Practice</title>
   </head>
   <body>
     <div id="root"></div>
