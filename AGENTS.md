@@ -60,7 +60,16 @@ AGENTS.md              — this file
 
 ### Addition practice invariants (`AdditionPractice.tsx`)
 
-- **Bigger operand always first:** `generateQuestion()` enforces `a >= b` so children always see the canonical form (e.g. "7 + 3", never "3 + 7"). Do not remove this constraint.
+Sub-components defined in the file:
+- `Modal`        — reusable modal dialog; backdrop click and Escape close it.
+- `StatsBar`     — live score, streak, accuracy.
+- `ConfigPanel`  — number picker + mixed-order toggle, rendered inside `Modal`.
+- `QuestionCard` — timer, operands, answer input, feedback.
+- `Leaderboard`  — fastest-times ranking.
+
+### Bigger operand always first
+`generateQuestion()` enforces `a >= b` so children always see the canonical
+form (e.g. "7 + 3", never "3 + 7"). Do not remove this constraint.
 
 - **Auto-submit on correct answer:** Correct answers are detected in `handleInputChange` (on every keystroke). `handleSubmit` (Enter key) only handles wrong answers. This is deliberate — no submit button exists.
 
