@@ -3,16 +3,23 @@
  * @description Interactive times tables drill (tables 2–12).
  *
  * Sub-components defined in this file:
- *   - `StatsBar`     — live score, streak, accuracy
  *   - `TablePicker`  — select which tables to practise
  *   - `QuestionCard` — timer, operands, answer input, feedback
+ *
+ * Shared components (src/components/drill/):
+ *   - `StatsBar`     — live score, streak, accuracy
  *   - `Leaderboard`  — fastest-times ranking
  */
 
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import type { ChangeEvent, FormEvent, ReactElement, RefObject } from "react";
 
 import { SeoHead } from "../components/SeoHead";
+import { StatsBar } from "../components/drill/StatsBar";
+import { Leaderboard } from "../components/drill/Leaderboard";
+import type { LeaderboardEntry } from "../components/drill/Leaderboard";
+import { useLocalStorage } from "../hooks/useLocalStorage";
+import { formatTime } from "../utils/formatTime";
 import { getSiteUrl } from "../seo/siteMeta";
 
 // ---------------------------------------------------------------------------
@@ -49,49 +56,6 @@ type AnswerStatus = "idle" | "correct" | "wrong";
 type FastestTimes = Record<string, number>;
 
 // ---------------------------------------------------------------------------
-// Hook
-// ---------------------------------------------------------------------------
-
-/**
- * `useState` backed by `localStorage`.
- *
- * @param key - The localStorage key.
- * @param initialValue - Fallback when nothing is stored.
- * @returns `[value, setValue]` tuple.
- */
-function useLocalStorage<T>(
-  key: string,
-  initialValue: T
-): [T, (value: T | ((prev: T) => T)) => void] {
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    try {
-      const item = localStorage.getItem(key);
-      return item !== null ? (JSON.parse(item) as T) : initialValue;
-    } catch {
-      return initialValue;
-    }
-  });
-
-  const setValue = useCallback(
-    (value: T | ((prev: T) => T)) => {
-      setStoredValue((prev) => {
-        const next =
-          typeof value === "function" ? (value as (prev: T) => T)(prev) : value;
-        try {
-          localStorage.setItem(key, JSON.stringify(next));
-        } catch {
-          // Storage quota exceeded or private-browsing restrictions — ignore.
-        }
-        return next;
-      });
-    },
-    [key]
-  );
-
-  return [storedValue, setValue];
-}
-
-// ---------------------------------------------------------------------------
 // Pure helpers
 // ---------------------------------------------------------------------------
 
@@ -106,49 +70,6 @@ function generateQuestion(tables: readonly number[]): Question {
   const table = pool[Math.floor(Math.random() * pool.length)];
   const multiplier = MULTIPLIERS[Math.floor(Math.random() * MULTIPLIERS.length)];
   return { table, multiplier, answer: table * multiplier };
-}
-
-/**
- * Formats a millisecond duration as a readable string.
- *
- * @param ms - Duration in milliseconds.
- * @returns Formatted string with trailing `"s"`.
- */
-function formatTime(ms: number): string {
-  const s = ms / 1000;
-  return s < 10 ? `${s.toFixed(1)}s` : `${Math.round(s)}s`;
-}
-
-// ---------------------------------------------------------------------------
-// StatsBar
-// ---------------------------------------------------------------------------
-
-interface StatsBarProps {
-  score: number;
-  streak: number;
-  accuracy: number;
-}
-
-/** Displays live score, streak, and accuracy. */
-function StatsBar({ score, streak, accuracy }: StatsBarProps): ReactElement {
-  return (
-    <div className="flex justify-between items-center bg-white/70 backdrop-blur rounded-2xl px-5 py-3 shadow-sm border border-violet-100 dark:bg-slate-800/80 dark:border-violet-900/50">
-      <div className="text-center">
-        <p className="text-xs text-gray-400 uppercase tracking-wide dark:text-gray-500">Score</p>
-        <p className="text-xl font-bold text-violet-600 dark:text-violet-400">{score}</p>
-      </div>
-      <div className="text-center">
-        <p className="text-xs text-gray-400 uppercase tracking-wide dark:text-gray-500">Streak</p>
-        <p className="text-xl font-bold text-amber-500">
-          {streak > 0 ? `🔥 ${streak}` : streak}
-        </p>
-      </div>
-      <div className="text-center">
-        <p className="text-xs text-gray-400 uppercase tracking-wide dark:text-gray-500">Accuracy</p>
-        <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{accuracy}%</p>
-      </div>
-    </div>
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -297,89 +218,19 @@ function QuestionCard({
 
         {status === "correct" && (
           <p role="status" className="text-center text-green-600 font-semibold text-lg animate-bounce dark:text-green-400">
-            Correct! 🎉
+            <span aria-hidden="true">🎉</span>
+            <span className="sr-only">Correct!</span>
+            {" Correct!"}
           </p>
         )}
         {status === "wrong" && (
           <p role="alert" className="text-center text-red-500 font-semibold text-lg dark:text-red-400">
-            Try again! ❌
+            <span aria-hidden="true">❌</span>
+            <span className="sr-only">Wrong.</span>
+            {" Try again!"}
           </p>
         )}
       </form>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Leaderboard
-// ---------------------------------------------------------------------------
-
-interface LeaderboardEntry {
-  label: string;
-  ms: number;
-}
-
-interface LeaderboardProps {
-  entries: LeaderboardEntry[];
-  onClear: () => void;
-}
-
-/**
- * Fastest-times leaderboard, sorted fastest first.
- * Shows up to 10 entries with gold/silver/bronze medals for the top three.
- */
-function Leaderboard({ entries, onClear }: LeaderboardProps): ReactElement {
-  return (
-    <div className="w-full sm:flex-1 bg-white rounded-3xl shadow-lg border border-violet-100 p-6 flex flex-col min-h-0 overflow-hidden dark:bg-slate-800/90 dark:border-violet-900/50">
-      <div className="flex items-center justify-between mb-4 shrink-0">
-        <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide dark:text-gray-400">
-          Fastest times
-        </h2>
-        {entries.length > 0 && (
-          <button
-            onClick={onClear}
-            className="text-xs text-gray-400 hover:text-red-400 font-medium transition-colors cursor-pointer dark:text-gray-500 dark:hover:text-red-400"
-          >
-            Clear
-          </button>
-        )}
-      </div>
-
-      {entries.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-8 dark:text-gray-500">
-          Answer questions correctly to set records!
-        </p>
-      ) : (
-        <ol className="space-y-2 overflow-y-auto flex-1 min-h-0 pr-1">
-          {entries.map(({ label, ms }, i) => {
-            const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : null;
-            return (
-              <li
-                key={label}
-                className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm ${
-                  i === 0
-                    ? "bg-amber-50 border border-amber-200 dark:bg-amber-950/40 dark:border-amber-800"
-                    : "bg-gray-50 border border-gray-100 dark:bg-slate-900/50 dark:border-gray-700"
-                }`}
-              >
-                <span className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200">
-                  <span className="w-5 text-center text-xs text-gray-400 font-mono dark:text-gray-500">
-                    {medal ?? `${i + 1}.`}
-                  </span>
-                  <span className="font-mono text-base text-gray-800 dark:text-gray-100">{label}</span>
-                </span>
-                <span
-                  className={`font-mono font-semibold tabular-nums ${
-                    i === 0 ? "text-amber-600 dark:text-amber-400" : "text-violet-500 dark:text-violet-400"
-                  }`}
-                >
-                  {formatTime(ms)}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
     </div>
   );
 }
@@ -397,7 +248,8 @@ function Leaderboard({ entries, onClear }: LeaderboardProps): ReactElement {
 export function TimesTablesPage(): ReactElement {
   const [selectedTables, setSelectedTables] = useLocalStorage<number[]>(
     "tt-selectedTables",
-    [...ALL_TABLES]
+    [...ALL_TABLES],
+    (v) => (Array.isArray(v) && (v as number[]).length > 0 ? (v as number[]) : [...ALL_TABLES])
   );
   const [fastestTimes, setFastestTimes] = useLocalStorage<FastestTimes>("tt-fastestTimes", {});
 
@@ -412,6 +264,20 @@ export function TimesTablesPage(): ReactElement {
   const inputRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
   const questionStartTime = useRef<number>(Date.now());
   const preSelectAllSnapshot = useRef<number[]>([]);
+
+  /** Pending advance timeout — cleared on unmount to prevent stale state updates. */
+  const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Pending wrong-answer clear timeout — cleared on unmount. */
+  const wrongTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Clear pending timeouts on unmount. */
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current !== null) clearTimeout(advanceTimerRef.current);
+      if (wrongTimerRef.current !== null) clearTimeout(wrongTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     questionStartTime.current = Date.now();
@@ -437,7 +303,7 @@ export function TimesTablesPage(): ReactElement {
   }
 
   function advanceQuestion(): void {
-    setTimeout(() => {
+    advanceTimerRef.current = setTimeout(() => {
       setQuestion(generateQuestion(selectedTables));
       setInput("");
       setStatus("idle");
@@ -490,7 +356,7 @@ export function TimesTablesPage(): ReactElement {
       setStatus("wrong");
       setStreak(0);
       setTotal((t) => t + 1);
-      setTimeout(() => {
+      wrongTimerRef.current = setTimeout(() => {
         setInput("");
         setStatus("idle");
         inputRef.current?.focus();

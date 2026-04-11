@@ -6,6 +6,16 @@ import { SITE_NAME } from "../seo/siteMeta";
 import { TOPICS } from "../content/siteContent";
 import { ThemeToggle } from "./ThemeToggle";
 
+/** Primary navigation items shared by desktop and mobile menus. */
+const NAV_ITEMS: { to: string; label: string; end?: boolean }[] = [
+  { to: "/", label: "Home", end: true },
+  { to: "/practice", label: "Addition" },
+  { to: "/times-tables", label: "Times Tables" },
+  { to: "/free-games", label: "Free Games" },
+  { to: "/topics", label: "Topics" },
+  { to: "/years", label: "Years 1–12" },
+];
+
 /**
  * Main chrome: top navigation, page content outlet, and a compact footer for internal links.
  *
@@ -47,24 +57,11 @@ export function SiteLayout(): ReactElement {
               className="hidden md:flex items-center gap-1 flex-wrap justify-end"
               aria-label="Primary"
             >
-              <NavLink to="/" end className={navLinkClass}>
-                Home
-              </NavLink>
-              <NavLink to="/practice" className={navLinkClass}>
-                Addition
-              </NavLink>
-              <NavLink to="/times-tables" className={navLinkClass}>
-                Times Tables
-              </NavLink>
-              <NavLink to="/free-games" className={navLinkClass}>
-                Free Games
-              </NavLink>
-              <NavLink to="/topics" className={navLinkClass}>
-                Topics
-              </NavLink>
-              <NavLink to="/years" className={navLinkClass}>
-                Years 1–12
-              </NavLink>
+              {NAV_ITEMS.map(({ to, label, end }) => (
+                <NavLink key={to} to={to} end={end} className={navLinkClass}>
+                  {label}
+                </NavLink>
+              ))}
             </nav>
 
             <button
@@ -85,36 +82,17 @@ export function SiteLayout(): ReactElement {
             className="md:hidden border-t border-violet-100 bg-white px-4 pb-4 pt-2 dark:border-violet-900/50 dark:bg-slate-900"
           >
             <nav className="flex flex-col gap-1" aria-label="Primary mobile">
-              <NavLink to="/" end className={navLinkClass} onClick={() => setMobileOpen(false)}>
-                Home
-              </NavLink>
-              <NavLink
-                to="/practice"
-                className={navLinkClass}
-                onClick={() => setMobileOpen(false)}
-              >
-                Addition
-              </NavLink>
-              <NavLink
-                to="/times-tables"
-                className={navLinkClass}
-                onClick={() => setMobileOpen(false)}
-              >
-                Times Tables
-              </NavLink>
-              <NavLink
-                to="/free-games"
-                className={navLinkClass}
-                onClick={() => setMobileOpen(false)}
-              >
-                Free Games
-              </NavLink>
-              <NavLink to="/topics" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-                Topics
-              </NavLink>
-              <NavLink to="/years" className={navLinkClass} onClick={() => setMobileOpen(false)}>
-                Years 1–12
-              </NavLink>
+              {NAV_ITEMS.map(({ to, label, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  className={navLinkClass}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {label}
+                </NavLink>
+              ))}
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide pt-2 dark:text-gray-500">
                 Quick topic links
               </p>

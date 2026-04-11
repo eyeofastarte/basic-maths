@@ -9,9 +9,11 @@
  *
  * Sub-components defined in this file:
  *   - `Modal`        — reusable modal dialog with backdrop and Escape-to-close
- *   - `StatsBar`     — live score, streak, accuracy
  *   - `ConfigPanel`  — number picker + mixed-order toggle (rendered inside Modal)
  *   - `QuestionCard` — timer, operands, answer input, feedback
+ *
+ * Shared components (src/components/drill/):
+ *   - `StatsBar`     — live score, streak, accuracy
  *   - `Leaderboard`  — fastest-times ranking
  *
  * ## Mobile numeric keyboard
@@ -20,10 +22,15 @@
  * `type="number"` alone shows a full keyboard on iOS.
  */
 
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import type { ChangeEvent, FormEvent, ReactElement, RefObject } from "react";
 
 import { SeoHead } from "../components/SeoHead";
+import { StatsBar } from "../components/drill/StatsBar";
+import { Leaderboard } from "../components/drill/Leaderboard";
+import type { LeaderboardEntry } from "../components/drill/Leaderboard";
+import { useLocalStorage } from "../hooks/useLocalStorage";
+import { formatTime } from "../utils/formatTime";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -70,55 +77,6 @@ type AnswerStatus = "idle" | "correct" | "wrong";
 type FastestTimes = Record<string, number>;
 
 // ---------------------------------------------------------------------------
-// Hook
-// ---------------------------------------------------------------------------
-
-/**
- * A drop-in replacement for `useState` that persists the value in
- * `localStorage` under `key`.
- *
- * Reads the stored JSON on first mount (falls back to `initialValue` if
- * nothing is stored or parsing fails). Writes back on every change.
- *
- * @param key - The `localStorage` key to read/write.
- * @param initialValue - Used when no stored value exists yet.
- * @returns The same `[value, setValue]` tuple as `useState`.
- */
-function useLocalStorage<T>(
-  key: string,
-  initialValue: T
-): [T, (value: T | ((prev: T) => T)) => void] {
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    try {
-      const item = localStorage.getItem(key);
-      return item !== null ? (JSON.parse(item) as T) : initialValue;
-    } catch {
-      return initialValue;
-    }
-  });
-
-  const setValue = useCallback(
-    (value: T | ((prev: T) => T)) => {
-      setStoredValue((prev) => {
-        const next =
-          typeof value === "function"
-            ? (value as (prev: T) => T)(prev)
-            : value;
-        try {
-          localStorage.setItem(key, JSON.stringify(next));
-        } catch {
-          // Storage quota exceeded or private-browsing restrictions — ignore.
-        }
-        return next;
-      });
-    },
-    [key]
-  );
-
-  return [storedValue, setValue];
-}
-
-// ---------------------------------------------------------------------------
 // Pure helpers
 // ---------------------------------------------------------------------------
 
@@ -149,19 +107,6 @@ function generateQuestion(
   return { a: bigger, b: smaller, answer: bigger + smaller };
 }
 
-/**
- * Formats a millisecond duration as a readable string.
- *
- * Under 10 s: one decimal place (`"3.4s"`). 10 s or over: whole seconds (`"12s"`).
- *
- * @param ms - Duration in milliseconds.
- * @returns Formatted string with trailing `"s"`.
- */
-function formatTime(ms: number): string {
-  const s = ms / 1000;
-  return s < 10 ? `${s.toFixed(1)}s` : `${Math.round(s)}s`;
-}
-
 // ---------------------------------------------------------------------------
 // Icons
 // ---------------------------------------------------------------------------
@@ -182,42 +127,6 @@ function GearIcon(): ReactElement {
 }
 
 // ---------------------------------------------------------------------------
-// StatsBar
-// ---------------------------------------------------------------------------
-
-interface StatsBarProps {
-  score: number;
-  streak: number;
-  accuracy: number;
-}
-
-/**
- * Displays the three live session metrics: score, streak, and accuracy.
- *
- * Accuracy is only meaningful after the first attempt — it shows 0% until then.
- */
-function StatsBar({ score, streak, accuracy }: StatsBarProps): ReactElement {
-  return (
-    <div className="flex justify-between items-center bg-white/70 backdrop-blur rounded-2xl px-5 py-3 shadow-sm border border-violet-100 dark:bg-slate-800/80 dark:border-violet-900/50">
-      <div className="text-center">
-        <p className="text-xs text-gray-400 uppercase tracking-wide dark:text-gray-500">Score</p>
-        <p className="text-xl font-bold text-violet-600 dark:text-violet-400">{score}</p>
-      </div>
-      <div className="text-center">
-        <p className="text-xs text-gray-400 uppercase tracking-wide dark:text-gray-500">Streak</p>
-        <p className="text-xl font-bold text-amber-500">
-          {streak > 0 ? `🔥 ${streak}` : streak}
-        </p>
-      </div>
-      <div className="text-center">
-        <p className="text-xs text-gray-400 uppercase tracking-wide dark:text-gray-500">Accuracy</p>
-        <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{accuracy}%</p>
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Modal
 // ---------------------------------------------------------------------------
 
@@ -232,14 +141,18 @@ interface ModalProps {
   children: ReactElement | ReactElement[];
 }
 
+/** Selectors for all focusable elements inside a container. */
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /**
  * Reusable modal dialog with a semi-transparent backdrop.
  *
  * Behaviour:
  * - Clicking the backdrop closes the modal.
  * - Pressing Escape closes the modal.
- * - Focus is moved to the modal container on open so keyboard users can
- *   immediately interact with the content.
+ * - Focus is trapped within the dialog while open.
+ * - Focus is restored to the element that opened the modal on close.
  * - The backdrop uses `aria-hidden` so screen readers only see the dialog.
  *
  * @remarks
@@ -248,16 +161,52 @@ interface ModalProps {
  */
 function Modal({ open, onClose, title, children }: ModalProps): ReactElement | null {
   const containerRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<Element | null>(null);
 
   useEffect(() => {
     if (!open) return;
+
+    // Save the element that triggered the modal so focus can be restored.
+    openerRef.current = document.activeElement;
     containerRef.current?.focus();
 
     function handleKey(e: globalThis.KeyboardEvent): void {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+
+      if (e.key !== "Tab") return;
+
+      const container = containerRef.current;
+      if (!container) return;
+      const focusable = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     }
+
     document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      // Restore focus to the opener when the modal unmounts/closes.
+      if (openerRef.current instanceof HTMLElement) {
+        openerRef.current.focus();
+      }
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -500,91 +449,19 @@ function QuestionCard({
 
         {status === "correct" && (
           <p role="status" className="text-center text-green-600 font-semibold text-lg animate-bounce dark:text-green-400">
-            Correct! 🎉
+            <span aria-hidden="true">🎉</span>
+            <span className="sr-only">Correct!</span>
+            {" Correct!"}
           </p>
         )}
         {status === "wrong" && (
           <p role="alert" className="text-center text-red-500 font-semibold text-lg dark:text-red-400">
-            Try again! ❌
+            <span aria-hidden="true">❌</span>
+            <span className="sr-only">Wrong.</span>
+            {" Try again!"}
           </p>
         )}
       </form>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Leaderboard
-// ---------------------------------------------------------------------------
-
-interface LeaderboardEntry {
-  label: string;
-  ms: number;
-}
-
-interface LeaderboardProps {
-  entries: LeaderboardEntry[];
-  onClear: () => void;
-}
-
-/**
- * Fastest-times leaderboard panel.
- *
- * Shows up to 10 entries sorted fastest first, with gold/silver/bronze medals
- * for the top three. Renders an empty-state prompt when no records exist yet.
- */
-function Leaderboard({ entries, onClear }: LeaderboardProps): ReactElement {
-  return (
-    <div className="w-full sm:flex-1 bg-white rounded-3xl shadow-lg border border-violet-100 p-6 flex flex-col min-h-0 overflow-hidden dark:bg-slate-800/90 dark:border-violet-900/50">
-      <div className="flex items-center justify-between mb-4 shrink-0">
-        <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide dark:text-gray-400">
-          Fastest times
-        </h2>
-        {entries.length > 0 && (
-          <button
-            onClick={onClear}
-            className="text-xs text-gray-400 hover:text-red-400 font-medium transition-colors cursor-pointer dark:text-gray-500 dark:hover:text-red-400"
-          >
-            Clear
-          </button>
-        )}
-      </div>
-
-      {entries.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-8 dark:text-gray-500">
-          Answer questions correctly to set records!
-        </p>
-      ) : (
-        <ol className="space-y-2 overflow-y-auto flex-1 min-h-0 pr-1">
-          {entries.map(({ label, ms }, i) => {
-            const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : null;
-            return (
-              <li
-                key={label}
-                className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm ${
-                  i === 0
-                    ? "bg-amber-50 border border-amber-200 dark:bg-amber-950/40 dark:border-amber-800"
-                    : "bg-gray-50 border border-gray-100 dark:bg-slate-900/50 dark:border-gray-700"
-                }`}
-              >
-                <span className="flex items-center gap-2 font-medium text-gray-700 dark:text-gray-200">
-                  <span className="w-5 text-center text-xs text-gray-400 font-mono dark:text-gray-500">
-                    {medal ?? `${i + 1}.`}
-                  </span>
-                  <span className="font-mono text-base text-gray-800 dark:text-gray-100">{label}</span>
-                </span>
-                <span
-                  className={`font-mono font-semibold tabular-nums ${
-                    i === 0 ? "text-amber-600 dark:text-amber-400" : "text-violet-500 dark:text-violet-400"
-                  }`}
-                >
-                  {formatTime(ms)}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
     </div>
   );
 }
@@ -603,9 +480,11 @@ export function AdditionPractice(): ReactElement {
   // --- Persisted config -----------------------------------------------------
 
   /** Numbers enabled for question generation. Always has >= 1 item. */
-  const [included, setIncluded] = useLocalStorage<number[]>("included", [
-    2, 3, 4, 5, 6, 7, 8, 9,
-  ]);
+  const [included, setIncluded] = useLocalStorage<number[]>(
+    "included",
+    [2, 3, 4, 5, 6, 7, 8, 9],
+    (v) => (Array.isArray(v) && (v as number[]).length > 0 ? (v as number[]) : [2, 3, 4, 5, 6, 7, 8, 9])
+  );
 
   /** When true, operands appear in random order (e.g. "3 + 7" or "7 + 3"). */
   const [mixedOrder, setMixedOrder] = useLocalStorage<boolean>("mixedOrder", false);
@@ -637,7 +516,21 @@ export function AdditionPractice(): ReactElement {
    */
   const preSelectAllSnapshot = useRef<number[]>([]);
 
+  /** Pending advance timeout — cleared on unmount to prevent stale state updates. */
+  const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Pending wrong-answer clear timeout — cleared on unmount. */
+  const wrongTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // --- Effects --------------------------------------------------------------
+
+  /** Clear pending timeouts on unmount. */
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current !== null) clearTimeout(advanceTimerRef.current);
+      if (wrongTimerRef.current !== null) clearTimeout(wrongTimerRef.current);
+    };
+  }, []);
 
   /** Reset timer and re-focus input on each new question or config close. */
   useEffect(() => {
@@ -675,7 +568,7 @@ export function AdditionPractice(): ReactElement {
    * {@link FEEDBACK_DELAY_MS}.
    */
   function advanceQuestion(): void {
-    setTimeout(() => {
+    advanceTimerRef.current = setTimeout(() => {
       setQuestion(generateQuestion(included, mixedOrder));
       setInput("");
       setStatus("idle");
@@ -749,7 +642,7 @@ export function AdditionPractice(): ReactElement {
       setStatus("wrong");
       setStreak(0);
       setTotal((t) => t + 1);
-      setTimeout(() => {
+      wrongTimerRef.current = setTimeout(() => {
         setInput("");
         setStatus("idle");
         inputRef.current?.focus();
