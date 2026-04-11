@@ -10,27 +10,40 @@
     -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <!-- Colours the browser chrome / status bar on mobile to match the app -->
-    <meta name="theme-color" content="#ede9fe" />
+    <meta id="theme-color-meta" name="theme-color" content="#ede9fe" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          var dark =
+            t === "dark" ||
+            (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+          var meta = document.getElementById("theme-color-meta");
+          if (meta) meta.setAttribute("content", dark ? "#1e1b4b" : "#ede9fe");
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="description"
-      content="Free maths practice and guides: single-digit addition drill, topic articles, and Year 1–12 curriculum outlines."
+      content="Play free online maths games for kids. Practise addition, times tables, and mental maths — plus topic guides and year-by-year outlines for Years 1–12."
     />
     <meta
       name="keywords"
-      content="maths practice, addition, primary maths, secondary maths, curriculum, Australia"
+      content="free maths games, online maths games, maths games for kids, times table games, mental maths games, maths game, maths practice, addition games"
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://basic-maths.example/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Basic Maths — practice and guides" />
+    <meta property="og:title" content="Free online maths games for kids — addition, times tables and more" />
     <meta
       property="og:description"
-      content="Free maths practice and guides: addition drill, topic articles, and Year 1–12 outlines."
+      content="Play free online maths games for kids. Practise addition, times tables, and mental maths — plus topic guides and year-by-year outlines for Years 1–12."
     />
     <meta property="og:site_name" content="Basic Maths" />
     <meta property="og:locale" content="en_AU" />
     <meta name="twitter:card" content="summary" />
-    <title>Basic Maths — practice and guides</title>
+    <title>Free online maths games for kids — addition, times tables and more</title>
   </head>
   <body>
     <div id="root"></div>

@@ -1,8 +1,10 @@
 /**
  * Writes `public/sitemap.xml` before production build.
- * Keep `TOPIC_SLUGS` in sync with `TOPICS` in `src/content/siteContent.ts`.
+ *
+ * Topic slugs are read directly from `src/content/siteContent.ts` so there is
+ * no manual list to keep in sync.
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -13,21 +15,31 @@ const BASE =
   (process.env.VITE_SITE_URL && process.env.VITE_SITE_URL.replace(/\/$/, "")) ||
   "https://basic-maths.example";
 
-/** @type {readonly string[]} */
-const TOPIC_SLUGS = [
-  "number-sense",
-  "addition-subtraction",
-  "multiplication-division",
-  "fractions-decimals-percent",
-  "measurement",
-  "geometry",
-  "algebra",
-  "data-probability",
-  "financial-maths",
-  "calculus-intro",
-];
+// ---------------------------------------------------------------------------
+// Derive topic slugs from the TypeScript source — no separate list to maintain
+// ---------------------------------------------------------------------------
 
-const STATIC_PATHS = ["", "/practice", "/topics", "/years"];
+const siteContentSrc = readFileSync(
+  join(root, "src", "content", "siteContent.ts"),
+  "utf8"
+);
+
+/** @type {string[]} */
+const TOPIC_SLUGS = [...siteContentSrc.matchAll(/slug:\s*"([^"]+)"/g)].map(
+  (m) => m[1]
+);
+
+if (TOPIC_SLUGS.length === 0) {
+  throw new Error(
+    "generate-sitemap: no topic slugs found in siteContent.ts — check the slug: \"...\" pattern"
+  );
+}
+
+// ---------------------------------------------------------------------------
+// URL list
+// ---------------------------------------------------------------------------
+
+const STATIC_PATHS = ["", "/practice", "/free-games", "/times-tables", "/topics", "/years"];
 
 function loc(path) {
   const p = path === "" ? "/" : path.startsWith("/") ? path : `/${path}`;
@@ -35,7 +47,11 @@ function loc(path) {
 }
 
 const urls = [
-  ...STATIC_PATHS.map((p) => ({ path: p, changefreq: "weekly", priority: p === "" ? "1.0" : "0.8" })),
+  ...STATIC_PATHS.map((p) => ({
+    path: p,
+    changefreq: "weekly",
+    priority: p === "" ? "1.0" : p === "/free-games" || p === "/times-tables" ? "0.9" : "0.8",
+  })),
   ...TOPIC_SLUGS.map((slug) => ({
     path: `/topics/${slug}`,
     changefreq: "monthly",
@@ -47,6 +63,10 @@ const urls = [
     priority: "0.7",
   })),
 ];
+
+// ---------------------------------------------------------------------------
+// Write XML
+// ---------------------------------------------------------------------------
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -63,4 +83,4 @@ ${urls
 `;
 
 writeFileSync(join(root, "public", "sitemap.xml"), xml, "utf8");
-console.log("Wrote public/sitemap.xml");
+console.log(`Wrote public/sitemap.xml (${TOPIC_SLUGS.length} topics, ${urls.length} URLs total)`);

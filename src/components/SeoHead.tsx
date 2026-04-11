@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { Helmet } from "react-helmet-async";
 
 import { getSiteUrl, SITE_NAME } from "../seo/siteMeta";
@@ -24,7 +25,7 @@ export interface SeoHeadProps {
  * @param props - SEO fields for this view.
  * @returns Helmet fragment (null-safe for tests).
  */
-export function SeoHead(props: SeoHeadProps) {
+export function SeoHead(props: SeoHeadProps): ReactElement {
   const base = getSiteUrl();
   const path = props.path.startsWith("/") ? props.path : `/${props.path}`;
   const canonical = `${base}${path}`;
