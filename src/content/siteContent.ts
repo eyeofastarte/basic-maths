@@ -28,11 +28,11 @@ export interface YearOutline {
 
 /** Home page SEO copy. */
 export const homeSeo = {
-  title: "Free maths practice and guides for students",
+  title: "Free online maths games for kids — addition, times tables and more",
   description:
-    "Practice single-digit addition and explore maths topics from number sense to calculus. Year-by-year curriculum outlines for Years 1–12 (Australia-style progression).",
+    "Play free online maths games for kids. Practise addition, times tables, and mental maths — plus topic guides and year-by-year outlines for Years 1–12.",
   keywords:
-    "maths practice, addition practice, primary maths, secondary maths, curriculum, Australia maths, free worksheets alternative",
+    "free maths games, online maths games, maths games for kids, times table games, mental maths games, maths game, maths practice, addition games",
 } as const;
 
 /** Ten topic guides covering major maths areas. */

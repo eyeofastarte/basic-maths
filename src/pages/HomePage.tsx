@@ -41,11 +41,11 @@ export function HomePage(): ReactElement {
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="max-w-2xl">
           <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 tracking-tight dark:text-gray-100">
-            Learn maths with clarity
+            Free maths games and practice for kids
           </h1>
           <p className="mt-4 text-lg text-gray-600 leading-relaxed dark:text-gray-300">
-            Drill single-digit addition, read friendly topic guides from number sense to calculus,
-            and browse year-by-year outlines for Years 1–12—all in one place.
+            Play free online maths games, drill addition and times tables, and explore topic guides
+            from number sense to calculus — with year-by-year outlines for Years 1–12.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

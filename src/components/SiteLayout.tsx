@@ -51,7 +51,10 @@ export function SiteLayout(): ReactElement {
                 Home
               </NavLink>
               <NavLink to="/practice" className={navLinkClass}>
-                Practice
+                Addition
+              </NavLink>
+              <NavLink to="/times-tables" className={navLinkClass}>
+                Times Tables
               </NavLink>
               <NavLink to="/free-games" className={navLinkClass}>
                 Free Games
@@ -90,7 +93,14 @@ export function SiteLayout(): ReactElement {
                 className={navLinkClass}
                 onClick={() => setMobileOpen(false)}
               >
-                Practice
+                Addition
+              </NavLink>
+              <NavLink
+                to="/times-tables"
+                className={navLinkClass}
+                onClick={() => setMobileOpen(false)}
+              >
+                Times Tables
               </NavLink>
               <NavLink
                 to="/free-games"
@@ -147,7 +157,10 @@ export function SiteLayout(): ReactElement {
                 Years 1–12
               </Link>
               <Link to="/practice" className="text-violet-600 hover:underline dark:text-violet-400">
-                Practice
+                Addition
+              </Link>
+              <Link to="/times-tables" className="text-violet-600 hover:underline dark:text-violet-400">
+                Times Tables
               </Link>
               <Link to="/free-games" className="text-violet-600 hover:underline dark:text-violet-400">
                 Free Games

@@ -14,6 +14,7 @@ import { SiteLayout } from "./components/SiteLayout";
 import { AdditionPractice } from "./pages/AdditionPractice";
 import { FreeGamesPage } from "./pages/FreeGamesPage";
 import { HomePage } from "./pages/HomePage";
+import { TimesTablesPage } from "./pages/TimesTablesPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { TopicPage } from "./pages/TopicPage";
 import { TopicsIndexPage } from "./pages/TopicsIndexPage";
@@ -33,6 +34,7 @@ export default function App(): ReactElement {
           <Route element={<SiteLayout />}>
             <Route index element={<HomePage />} />
             <Route path="practice" element={<AdditionPractice />} />
+            <Route path="times-tables" element={<TimesTablesPage />} />
             <Route path="free-games" element={<FreeGamesPage />} />
             <Route path="topics" element={<TopicsIndexPage />} />
             <Route path="topics/:slug" element={<TopicPage />} />

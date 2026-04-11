@@ -27,7 +27,7 @@ const TOPIC_SLUGS = [
   "calculus-intro",
 ];
 
-const STATIC_PATHS = ["", "/practice", "/topics", "/years"];
+const STATIC_PATHS = ["", "/practice", "/free-games", "/times-tables", "/topics", "/years"];
 
 function loc(path) {
   const p = path === "" ? "/" : path.startsWith("/") ? path : `/${path}`;
@@ -35,7 +35,11 @@ function loc(path) {
 }
 
 const urls = [
-  ...STATIC_PATHS.map((p) => ({ path: p, changefreq: "weekly", priority: p === "" ? "1.0" : "0.8" })),
+  ...STATIC_PATHS.map((p) => ({
+    path: p,
+    changefreq: "weekly",
+    priority: p === "" ? "1.0" : p === "/free-games" || p === "/times-tables" ? "0.9" : "0.8",
+  })),
   ...TOPIC_SLUGS.map((slug) => ({
     path: `/topics/${slug}`,
     changefreq: "monthly",
