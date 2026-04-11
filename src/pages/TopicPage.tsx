@@ -43,42 +43,42 @@ export function TopicPage(): ReactElement {
         jsonLd={articleLd}
       />
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
-        <nav className="text-sm text-gray-500 mb-6" aria-label="Breadcrumb">
+        <nav className="text-sm text-gray-500 mb-6 dark:text-gray-400" aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
-              <Link to="/" className="hover:text-violet-600">
+              <Link to="/" className="hover:text-violet-600 dark:hover:text-violet-400">
                 Home
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link to="/topics" className="hover:text-violet-600">
+              <Link to="/topics" className="hover:text-violet-600 dark:hover:text-violet-400">
                 Topics
               </Link>
             </li>
             <li aria-hidden="true">/</li>
-            <li className="text-gray-800 font-medium">{topic.navLabel}</li>
+            <li className="text-gray-800 font-medium dark:text-gray-200">{topic.navLabel}</li>
           </ol>
         </nav>
 
         <article>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">{topic.title}</h1>
-          <p className="mt-4 text-lg text-gray-600 leading-relaxed">{topic.description}</p>
+          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-gray-100">{topic.title}</h1>
+          <p className="mt-4 text-lg text-gray-600 leading-relaxed dark:text-gray-300">{topic.description}</p>
 
-          <div className="mt-8 space-y-4 text-gray-700 leading-relaxed">
+          <div className="mt-8 space-y-4 text-gray-700 leading-relaxed dark:text-gray-300">
             {topic.paragraphs.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
           </div>
 
-          <h2 className="mt-10 text-xl font-semibold text-violet-800">What to practise</h2>
-          <ul className="mt-3 list-disc pl-6 space-y-2 text-gray-700">
+          <h2 className="mt-10 text-xl font-semibold text-violet-800 dark:text-violet-300">What to practise</h2>
+          <ul className="mt-3 list-disc pl-6 space-y-2 text-gray-700 dark:text-gray-300">
             {topic.bulletPoints.map((b, i) => (
               <li key={i}>{b}</li>
             ))}
           </ul>
 
-          <div className="mt-12 flex flex-wrap gap-4 pt-8 border-t border-violet-100">
+          <div className="mt-12 flex flex-wrap gap-4 pt-8 border-t border-violet-100 dark:border-violet-900/50">
             <Link
               to="/practice"
               className="inline-flex rounded-2xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-700 transition-colors"
@@ -87,14 +87,14 @@ export function TopicPage(): ReactElement {
             </Link>
             <Link
               to="/topics"
-              className="inline-flex rounded-2xl border border-violet-200 px-5 py-2.5 text-sm font-semibold text-violet-700 hover:bg-violet-50 transition-colors"
+              className="inline-flex rounded-2xl border border-violet-200 px-5 py-2.5 text-sm font-semibold text-violet-700 hover:bg-violet-50 transition-colors dark:border-violet-700 dark:text-violet-200 dark:hover:bg-violet-950/50"
             >
               All topics
             </Link>
           </div>
 
           <section className="mt-12" aria-labelledby="related-topics">
-            <h2 id="related-topics" className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+            <h2 id="related-topics" className="text-sm font-semibold text-gray-500 uppercase tracking-wide dark:text-gray-400">
               More topics
             </h2>
             <ul className="mt-3 flex flex-wrap gap-2">
@@ -102,7 +102,7 @@ export function TopicPage(): ReactElement {
                 <li key={t.slug}>
                   <Link
                     to={`/topics/${t.slug}`}
-                    className="inline-block rounded-xl bg-violet-50 px-3 py-1.5 text-sm text-violet-700 hover:bg-violet-100 transition-colors"
+                    className="inline-block rounded-xl bg-violet-50 px-3 py-1.5 text-sm text-violet-700 hover:bg-violet-100 transition-colors dark:bg-violet-950/50 dark:text-violet-200 dark:hover:bg-violet-900/50"
                   >
                     {t.navLabel}
                   </Link>

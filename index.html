@@ -10,7 +10,20 @@
     -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
     <!-- Colours the browser chrome / status bar on mobile to match the app -->
-    <meta name="theme-color" content="#ede9fe" />
+    <meta id="theme-color-meta" name="theme-color" content="#ede9fe" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          var dark =
+            t === "dark" ||
+            (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+          var meta = document.getElementById("theme-color-meta");
+          if (meta) meta.setAttribute("content", dark ? "#1e1b4b" : "#ede9fe");
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="description"
       content="Free maths practice and guides: single-digit addition drill, topic articles, and Year 1–12 curriculum outlines."
