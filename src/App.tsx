@@ -12,6 +12,7 @@ import { HelmetProvider } from "react-helmet-async";
 
 import { SiteLayout } from "./components/SiteLayout";
 import { AdditionPractice } from "./pages/AdditionPractice";
+import { FreeGamesPage } from "./pages/FreeGamesPage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { TopicPage } from "./pages/TopicPage";
@@ -32,6 +33,7 @@ export default function App(): ReactElement {
           <Route element={<SiteLayout />}>
             <Route index element={<HomePage />} />
             <Route path="practice" element={<AdditionPractice />} />
+            <Route path="free-games" element={<FreeGamesPage />} />
             <Route path="topics" element={<TopicsIndexPage />} />
             <Route path="topics/:slug" element={<TopicPage />} />
             <Route path="years" element={<YearsIndexPage />} />

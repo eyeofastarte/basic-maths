@@ -26,7 +26,7 @@ export function SiteLayout(): ReactElement {
     <div className="min-h-screen flex flex-col bg-linear-to-b from-violet-50/80 to-white dark:from-slate-950 dark:to-slate-900">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-violet-600 focus:text-white focus:rounded-xl"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-100 focus:px-4 focus:py-2 focus:bg-violet-600 focus:text-white focus:rounded-xl"
       >
         Skip to content
       </a>
@@ -52,6 +52,9 @@ export function SiteLayout(): ReactElement {
               </NavLink>
               <NavLink to="/practice" className={navLinkClass}>
                 Practice
+              </NavLink>
+              <NavLink to="/free-games" className={navLinkClass}>
+                Free Games
               </NavLink>
               <NavLink to="/topics" className={navLinkClass}>
                 Topics
@@ -88,6 +91,13 @@ export function SiteLayout(): ReactElement {
                 onClick={() => setMobileOpen(false)}
               >
                 Practice
+              </NavLink>
+              <NavLink
+                to="/free-games"
+                className={navLinkClass}
+                onClick={() => setMobileOpen(false)}
+              >
+                Free Games
               </NavLink>
               <NavLink to="/topics" className={navLinkClass} onClick={() => setMobileOpen(false)}>
                 Topics
@@ -138,6 +148,9 @@ export function SiteLayout(): ReactElement {
               </Link>
               <Link to="/practice" className="text-violet-600 hover:underline dark:text-violet-400">
                 Practice
+              </Link>
+              <Link to="/free-games" className="text-violet-600 hover:underline dark:text-violet-400">
+                Free Games
               </Link>
             </nav>
           </div>
