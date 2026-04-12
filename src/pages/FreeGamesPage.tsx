@@ -99,9 +99,18 @@ const GAME_SITES: GameSite[] = [
 /** Tag pill component. */
 function Tag({ label }: { label: string }): ReactElement {
   return (
-    <span className="inline-block rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">
+    <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
       {label}
     </span>
+  );
+}
+
+/** External link icon. */
+function ExternalLinkIcon(): ReactElement {
+  return (
+    <svg className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+    </svg>
   );
 }
 
@@ -132,50 +141,66 @@ export function FreeGamesPage(): ReactElement {
         jsonLd={webPageLd}
       />
 
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="max-w-2xl">
-          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 tracking-tight dark:text-gray-100">
-            Free online maths games
-          </h1>
-          <p className="mt-4 text-lg text-gray-600 leading-relaxed dark:text-gray-300">
-            The best free maths game sites for kids — hand-picked for quality, no ads, and no
-            required sign-up. Covers addition, times tables, mental maths, and more.
-          </p>
+      <div className="bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-3.5rem)]">
+        {/* Page hero */}
+        <div className="bg-white dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800/80">
+          <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400 mb-2">
+                Curated
+              </p>
+              <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
+                Free online maths games
+              </h1>
+              <p className="mt-4 text-lg text-slate-600 leading-relaxed dark:text-slate-400">
+                The best free maths game sites for kids — hand-picked for quality, no ads, and no
+                required sign-up. Covers addition, times tables, mental maths, and more.
+              </p>
+            </div>
+          </div>
         </div>
 
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2">
-          {GAME_SITES.map((site) => (
-            <li key={site.url}>
-              <a
-                href={site.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col h-full rounded-2xl border border-violet-100 bg-white p-5 shadow-sm hover:border-violet-300 hover:shadow-md transition-all dark:border-violet-900/50 dark:bg-slate-800/80 dark:hover:border-violet-600"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-semibold text-violet-800 group-hover:underline dark:text-violet-300">
-                    {site.name}
-                  </h2>
-                  <span className="shrink-0 text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-                    {site.ages}
-                  </span>
-                </div>
-                <p className="mt-2 text-sm text-gray-600 leading-relaxed flex-1 dark:text-gray-300">
-                  {site.description}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {site.tags.map((tag) => (
-                    <Tag key={tag} label={tag} />
-                  ))}
-                </div>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {/* Games grid */}
+        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {GAME_SITES.map((site) => (
+              <li key={site.url}>
+                <a
+                  href={site.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col h-full rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm hover:shadow-md hover:border-violet-200 hover:-translate-y-0.5 transition-all duration-200 dark:border-slate-700/50 dark:bg-slate-900 dark:hover:border-violet-700/60"
+                >
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <h2 className="font-semibold text-slate-900 group-hover:text-violet-700 dark:text-slate-50 dark:group-hover:text-violet-300 transition-colors leading-snug">
+                      {site.name}
+                    </h2>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
+                        {site.ages}
+                      </span>
+                      <span className="text-slate-300 dark:text-slate-600 group-hover:text-violet-400 transition-colors">
+                        <ExternalLinkIcon />
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-500 leading-relaxed flex-1 dark:text-slate-400">
+                    {site.description}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {site.tags.map((tag) => (
+                      <Tag key={tag} label={tag} />
+                    ))}
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
 
-        <p className="mt-10 text-sm text-gray-500 dark:text-gray-400">
-          Links open in a new tab. Basic Maths is not affiliated with any of the sites listed above.
-        </p>
+          <p className="mt-10 text-xs text-slate-400 dark:text-slate-500">
+            Links open in a new tab. Basic Maths is not affiliated with any of the sites listed above.
+          </p>
+        </div>
       </div>
     </>
   );

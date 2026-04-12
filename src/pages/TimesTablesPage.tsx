@@ -90,12 +90,12 @@ interface TablePickerProps {
 function TablePicker({ selected, onToggle, onSelectAll }: TablePickerProps): ReactElement {
   const allSelected = selected.length === ALL_TABLES.length;
   return (
-    <div className="bg-white/70 backdrop-blur rounded-2xl border border-violet-100 p-4 shadow-sm dark:bg-slate-800/80 dark:border-violet-900/50">
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm dark:bg-slate-900 dark:border-slate-700/50">
       <div className="flex items-center justify-between mb-3">
-        <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Tables to practise</p>
+        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">Tables to practise</p>
         <button
           onClick={onSelectAll}
-          className="text-xs text-violet-500 hover:text-violet-700 font-medium transition-colors cursor-pointer dark:text-violet-400 dark:hover:text-violet-300"
+          className="text-xs text-violet-600 hover:text-violet-700 font-medium transition-colors cursor-pointer dark:text-violet-400 dark:hover:text-violet-300"
         >
           {allSelected ? "Deselect all" : "Select all"}
         </button>
@@ -107,10 +107,10 @@ function TablePicker({ selected, onToggle, onSelectAll }: TablePickerProps): Rea
             <label
               key={n}
               className={[
-                "flex items-center justify-center aspect-square rounded-xl cursor-pointer border-2 transition-all duration-150 select-none font-bold text-sm",
+                "flex items-center justify-center aspect-square rounded-lg cursor-pointer border-2 transition-all duration-150 select-none font-bold text-sm",
                 checked
-                  ? "bg-violet-600 border-violet-600 text-white shadow-md shadow-violet-200 dark:shadow-violet-900/40"
-                  : "bg-white border-gray-200 text-gray-400 hover:border-violet-300 dark:bg-slate-800 dark:border-gray-600 dark:text-gray-500 dark:hover:border-violet-600",
+                  ? "bg-violet-600 border-violet-600 text-white shadow-sm shadow-violet-200 dark:shadow-violet-900/40"
+                  : "bg-white border-slate-200 text-slate-400 hover:border-violet-300 hover:text-violet-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-500 dark:hover:border-violet-600 dark:hover:text-violet-400",
               ].join(" ")}
             >
               <input
@@ -124,8 +124,8 @@ function TablePicker({ selected, onToggle, onSelectAll }: TablePickerProps): Rea
           );
         })}
       </div>
-      <p className="text-xs text-gray-400 mt-2 text-center dark:text-gray-500">
-        {selected.length} of {ALL_TABLES.length} tables selected
+      <p className="text-xs text-slate-400 mt-2.5 text-center dark:text-slate-500">
+        {selected.length} of {ALL_TABLES.length} selected
       </p>
     </div>
   );
@@ -155,44 +155,44 @@ function QuestionCard({
   onInputChange,
   onSubmit,
 }: QuestionCardProps): ReactElement {
+  const timerClass =
+    status === "correct"
+      ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
+      : elapsed > 10000
+      ? "bg-rose-50 text-rose-500 dark:bg-rose-950/40 dark:text-rose-400"
+      : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400";
+
   const borderColor =
     status === "correct"
-      ? "border-green-400 dark:border-green-500"
+      ? "border-emerald-400 dark:border-emerald-500"
       : status === "wrong"
-      ? "border-red-400 dark:border-red-500"
-      : "border-violet-300 dark:border-violet-600";
+      ? "border-rose-400 dark:border-rose-500"
+      : "border-slate-200 focus:border-violet-500 dark:border-slate-700 dark:focus:border-violet-400";
 
   const inputBg =
     status === "correct"
-      ? "bg-green-50 text-green-700 dark:bg-green-950/50 dark:text-green-300"
+      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300"
       : status === "wrong"
-      ? "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300"
-      : "bg-white text-gray-800 dark:bg-slate-800 dark:text-gray-100";
-
-  const timerColor =
-    status === "correct"
-      ? "bg-green-50 text-green-600 dark:bg-green-950/50 dark:text-green-400"
-      : elapsed > 10000
-      ? "bg-red-50 text-red-400 dark:bg-red-950/50 dark:text-red-300"
-      : "bg-violet-50 text-violet-400 dark:bg-violet-950/50 dark:text-violet-300";
+      ? "bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300"
+      : "bg-white text-slate-800 dark:bg-slate-900 dark:text-slate-50";
 
   return (
-    <div className="bg-white rounded-3xl shadow-lg border border-violet-100 p-6 sm:p-8 flex-1 dark:bg-slate-800/90 dark:border-violet-900/50">
-      <div className="flex justify-end mb-2">
-        <span className={`text-sm font-mono font-semibold tabular-nums px-2.5 py-0.5 rounded-lg ${timerColor}`}>
+    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm dark:bg-slate-900 dark:border-slate-700/50 p-6 sm:p-8 flex-1">
+      <div className="flex justify-end mb-4">
+        <span className={`text-xs font-mono font-semibold tabular-nums px-2.5 py-1 rounded-lg transition-colors ${timerClass}`}>
           {formatTime(elapsed)}
         </span>
       </div>
 
-      <div className="flex items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8">
-        <span className="text-5xl sm:text-6xl font-bold text-gray-800 dark:text-gray-100">{question.table}</span>
-        <span className="text-3xl sm:text-4xl font-light text-violet-400 dark:text-violet-500">×</span>
-        <span className="text-5xl sm:text-6xl font-bold text-gray-800 dark:text-gray-100">{question.multiplier}</span>
-        <span className="text-3xl sm:text-4xl font-light text-violet-400 dark:text-violet-500">=</span>
-        <span className="text-4xl sm:text-5xl font-bold text-violet-300 dark:text-violet-500">?</span>
+      <div className="flex items-center justify-center gap-2 sm:gap-3 mb-7 rounded-xl bg-slate-50 dark:bg-slate-800/50 py-6 px-4">
+        <span className="text-6xl sm:text-7xl font-black text-slate-900 dark:text-slate-50 tabular-nums leading-none">{question.table}</span>
+        <span className="text-3xl sm:text-4xl font-light text-violet-400 dark:text-violet-500 leading-none select-none">×</span>
+        <span className="text-6xl sm:text-7xl font-black text-slate-900 dark:text-slate-50 tabular-nums leading-none">{question.multiplier}</span>
+        <span className="text-3xl sm:text-4xl font-light text-slate-300 dark:text-slate-600 leading-none select-none">=</span>
+        <span className="text-5xl sm:text-6xl font-black text-violet-200 dark:text-violet-800 leading-none select-none">?</span>
       </div>
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <input
           ref={inputRef}
           type="text"
@@ -210,24 +210,24 @@ function QuestionCard({
           className={[
             "w-full text-center text-4xl font-bold py-5 px-4 rounded-2xl border-2",
             "outline-none transition-all duration-200",
-            "focus:border-violet-500 focus:ring-4 focus:ring-violet-100 dark:focus:border-violet-400 dark:focus:ring-violet-900/50",
+            "focus:ring-4 focus:ring-violet-100 dark:focus:ring-violet-900/40",
             borderColor,
             inputBg,
           ].join(" ")}
         />
 
         {status === "correct" && (
-          <p role="status" className="text-center text-green-600 font-semibold text-lg animate-bounce dark:text-green-400">
+          <p role="status" className="text-center text-emerald-600 font-semibold text-base dark:text-emerald-400 flex items-center justify-center gap-1.5">
             <span aria-hidden="true">🎉</span>
             <span className="sr-only">Correct!</span>
-            {" Correct!"}
+            Correct!
           </p>
         )}
         {status === "wrong" && (
-          <p role="alert" className="text-center text-red-500 font-semibold text-lg dark:text-red-400">
-            <span aria-hidden="true">❌</span>
+          <p role="alert" className="text-center text-rose-500 font-semibold text-base dark:text-rose-400 flex items-center justify-center gap-1.5">
+            <span aria-hidden="true">✗</span>
             <span className="sr-only">Wrong.</span>
-            {" Try again!"}
+            Try again!
           </p>
         )}
       </form>
@@ -404,50 +404,55 @@ export function TimesTablesPage(): ReactElement {
         jsonLd={jsonLd}
       />
 
-      <div className="min-h-[calc(100vh-4rem)] bg-linear-to-br from-violet-100 via-purple-50 to-indigo-100 dark:from-violet-950/80 dark:via-slate-900 dark:to-indigo-950 flex flex-col items-center justify-center p-4 sm:p-6 gap-6">
+      <div className="bg-slate-50 dark:bg-slate-950 min-h-[calc(100vh-3.5rem)]">
+        <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
 
-        <div className="w-full max-w-4xl text-center">
-          <h1 className="text-3xl sm:text-4xl font-bold text-violet-700 tracking-tight dark:text-violet-300">
-            Times Tables Game
-          </h1>
-          <p className="text-gray-500 mt-1 text-sm dark:text-gray-400">
-            Pick your tables below, then type the answer — no submit button needed
-          </p>
-        </div>
-
-        <div className="w-full max-w-4xl">
-          <TablePicker
-            selected={selectedTables}
-            onToggle={toggleTable}
-            onSelectAll={handleSelectAll}
-          />
-        </div>
-
-        <div className="w-full max-w-4xl flex flex-col sm:flex-row gap-6 items-stretch">
-
-          <div className="w-full sm:flex-1 flex flex-col gap-4">
-            <StatsBar score={score} streak={streak} accuracy={accuracy} />
-
-            <QuestionCard
-              question={question}
-              input={input}
-              status={status}
-              elapsed={elapsed}
-              inputRef={inputRef}
-              onInputChange={handleInputChange}
-              onSubmit={handleSubmit}
-            />
-
-            <button
-              onClick={handleNext}
-              className="w-full py-4 rounded-2xl text-violet-500 hover:text-violet-700 hover:bg-violet-50 text-sm font-medium transition-all duration-150 active:scale-95 cursor-pointer dark:text-violet-400 dark:hover:text-violet-300 dark:hover:bg-violet-950/40"
-            >
-              Skip question →
-            </button>
+          {/* Page header */}
+          <div className="mb-8 text-center">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight dark:text-slate-50">
+              Times Tables Game
+            </h1>
+            <p className="text-slate-500 mt-1.5 text-sm dark:text-slate-400">
+              Pick your tables, then type the answer — no submit button needed
+            </p>
           </div>
 
-          <Leaderboard entries={leaderboard} onClear={() => setFastestTimes({})} />
+          {/* Table picker */}
+          <div className="mb-5">
+            <TablePicker
+              selected={selectedTables}
+              onToggle={toggleTable}
+              onSelectAll={handleSelectAll}
+            />
+          </div>
 
+          {/* Two-column layout */}
+          <div className="flex flex-col sm:flex-row gap-5 items-start">
+
+            <div className="w-full sm:flex-1 flex flex-col gap-4 min-w-0">
+              <StatsBar score={score} streak={streak} accuracy={accuracy} />
+
+              <QuestionCard
+                question={question}
+                input={input}
+                status={status}
+                elapsed={elapsed}
+                inputRef={inputRef}
+                onInputChange={handleInputChange}
+                onSubmit={handleSubmit}
+              />
+
+              <button
+                onClick={handleNext}
+                className="w-full py-3.5 rounded-xl text-slate-400 hover:text-violet-600 hover:bg-violet-50 text-sm font-medium transition-all duration-150 active:scale-[0.98] cursor-pointer dark:text-slate-500 dark:hover:text-violet-400 dark:hover:bg-violet-950/30"
+              >
+                Skip question →
+              </button>
+            </div>
+
+            <Leaderboard entries={leaderboard} onClear={() => setFastestTimes({})} />
+
+          </div>
         </div>
       </div>
     </>

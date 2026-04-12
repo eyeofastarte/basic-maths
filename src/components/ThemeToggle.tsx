@@ -3,11 +3,11 @@ import type { ReactElement } from "react";
 import { useTheme } from "./ThemeProvider";
 
 /**
- * Sun icon (Heroicons outline) for “switch to light mode”.
+ * Sun icon (Heroicons outline) for "switch to light mode".
  */
 function SunIcon(): ReactElement {
   return (
-    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -19,11 +19,11 @@ function SunIcon(): ReactElement {
 }
 
 /**
- * Moon icon (Heroicons outline) for “switch to dark mode”.
+ * Moon icon (Heroicons outline) for "switch to dark mode".
  */
 function MoonIcon(): ReactElement {
   return (
-    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -54,9 +54,10 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps): ReactElement 
       type="button"
       onClick={toggleTheme}
       className={[
-        "inline-flex items-center justify-center rounded-xl border border-violet-200 bg-white p-2 text-violet-700",
-        "transition-colors hover:bg-violet-50 dark:border-violet-700 dark:bg-slate-800 dark:text-violet-200 dark:hover:bg-slate-700",
-        "focus:outline-none focus:ring-2 focus:ring-violet-400 dark:focus:ring-violet-500",
+        "inline-flex items-center justify-center rounded-lg border border-slate-200/80 bg-white p-1.5 text-slate-500",
+        "transition-all duration-150 hover:bg-slate-50 hover:text-slate-700 hover:border-slate-300",
+        "dark:border-slate-700/80 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200",
+        "focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1 dark:focus:ring-violet-500 dark:focus:ring-offset-slate-900",
         className,
       ].join(" ")}
       aria-pressed={isDark}
