@@ -1,132 +1,142 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://basic-maths.example/</loc>
+    <loc>https://calul.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/practice</loc>
+    <loc>https://calul.com/practice</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics</loc>
+    <loc>https://calul.com/free-games</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://calul.com/times-tables</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://calul.com/topics</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years</loc>
+    <loc>https://calul.com/years</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics/number-sense</loc>
+    <loc>https://calul.com/topics/number-sense</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics/addition-subtraction</loc>
+    <loc>https://calul.com/topics/addition-subtraction</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics/multiplication-division</loc>
+    <loc>https://calul.com/topics/multiplication-division</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics/fractions-decimals-percent</loc>
+    <loc>https://calul.com/topics/fractions-decimals-percent</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics/measurement</loc>
+    <loc>https://calul.com/topics/measurement</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics/geometry</loc>
+    <loc>https://calul.com/topics/geometry</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics/algebra</loc>
+    <loc>https://calul.com/topics/algebra</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics/data-probability</loc>
+    <loc>https://calul.com/topics/data-probability</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics/financial-maths</loc>
+    <loc>https://calul.com/topics/financial-maths</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/topics/calculus-intro</loc>
+    <loc>https://calul.com/topics/calculus-intro</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/1</loc>
+    <loc>https://calul.com/years/1</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/2</loc>
+    <loc>https://calul.com/years/2</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/3</loc>
+    <loc>https://calul.com/years/3</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/4</loc>
+    <loc>https://calul.com/years/4</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/5</loc>
+    <loc>https://calul.com/years/5</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/6</loc>
+    <loc>https://calul.com/years/6</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/7</loc>
+    <loc>https://calul.com/years/7</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/8</loc>
+    <loc>https://calul.com/years/8</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/9</loc>
+    <loc>https://calul.com/years/9</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/10</loc>
+    <loc>https://calul.com/years/10</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/11</loc>
+    <loc>https://calul.com/years/11</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://basic-maths.example/years/12</loc>
+    <loc>https://calul.com/years/12</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

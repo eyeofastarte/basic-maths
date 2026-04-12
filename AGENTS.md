@@ -79,7 +79,7 @@ form (e.g. "7 + 3", never "3 + 7"). Do not remove this constraint.
 
 - Topic slugs live in `src/content/siteContent.ts`. If you add or rename a topic, update `scripts/generate-sitemap.mjs` `TOPIC_SLUGS` to match.
 
-- Set **`VITE_SITE_URL`** (no trailing slash) in production so canonical URLs, JSON-LD, and `public/sitemap.xml` use the real domain. Defaults to `https://basic-maths.example` for local builds.
+- Set **`VITE_SITE_URL`** (no trailing slash) in production so canonical URLs, JSON-LD, and `public/sitemap.xml` use the real domain. Defaults to `https://calul.com` for local builds.
 
 ### Tailwind v4 class names
 

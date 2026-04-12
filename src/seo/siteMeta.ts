@@ -1,7 +1,7 @@
 /** Default site name used in titles and Open Graph when not overridden. */
 export const SITE_NAME = "Basic Maths";
 
-const DEFAULT_SITE_URL = "https://basic-maths.example";
+const DEFAULT_SITE_URL = "https://calul.com";
 
 /**
  * Resolves the public site URL for canonical links and JSON-LD.

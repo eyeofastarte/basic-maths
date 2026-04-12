@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://basic-maths.example/sitemap.xml
+Sitemap: https://calul.com/sitemap.xml

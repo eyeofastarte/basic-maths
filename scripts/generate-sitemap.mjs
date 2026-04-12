@@ -13,7 +13,7 @@ const root = join(__dirname, "..");
 
 const BASE =
   (process.env.VITE_SITE_URL && process.env.VITE_SITE_URL.replace(/\/$/, "")) ||
-  "https://basic-maths.example";
+  "https://calul.com";
 
 // ---------------------------------------------------------------------------
 // Derive topic slugs from the TypeScript source — no separate list to maintain
