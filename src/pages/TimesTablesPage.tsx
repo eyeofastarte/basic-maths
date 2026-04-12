@@ -201,7 +201,6 @@ function QuestionCard({
           value={input}
           onChange={onInputChange}
           placeholder="?"
-          disabled={status === "correct"}
           aria-label="Your answer"
           autoComplete="off"
           autoCorrect="off"
@@ -210,26 +209,10 @@ function QuestionCard({
           className={[
             "w-full text-center text-4xl font-bold py-5 px-4 rounded-2xl border-2",
             "outline-none transition-all duration-200",
-            "focus:ring-4 focus:ring-violet-100 dark:focus:ring-violet-900/40",
             borderColor,
             inputBg,
           ].join(" ")}
         />
-
-        {status === "correct" && (
-          <p role="status" className="text-center text-emerald-600 font-semibold text-base dark:text-emerald-400 flex items-center justify-center gap-1.5">
-            <span aria-hidden="true">🎉</span>
-            <span className="sr-only">Correct!</span>
-            Correct!
-          </p>
-        )}
-        {status === "wrong" && (
-          <p role="alert" className="text-center text-rose-500 font-semibold text-base dark:text-rose-400 flex items-center justify-center gap-1.5">
-            <span aria-hidden="true">✗</span>
-            <span className="sr-only">Wrong.</span>
-            Try again!
-          </p>
-        )}
       </form>
     </div>
   );
