@@ -96,6 +96,12 @@ export function HomePage(): ReactElement {
               Start practice
             </Link>
             <Link
+              to="/calculus"
+              className="inline-flex items-center gap-2 rounded-xl border border-violet-200/80 bg-violet-50 px-6 py-3 text-sm font-semibold text-violet-700 hover:bg-violet-100 hover:border-violet-300 active:scale-[0.98] transition-all duration-150 dark:border-violet-800/50 dark:bg-violet-950/40 dark:text-violet-200 dark:hover:bg-violet-900/40"
+            >
+              Explore calculus
+            </Link>
+            <Link
               to="/topics"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] transition-all duration-150 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
