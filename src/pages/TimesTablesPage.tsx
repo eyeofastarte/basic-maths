@@ -21,6 +21,7 @@ import type { LeaderboardEntry } from "../components/drill/Leaderboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { formatTime } from "../utils/formatTime";
 import { getSiteUrl } from "../seo/siteMeta";
+import { factId, recordAttempt } from "../progress/profileStore";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -243,6 +244,7 @@ export function TimesTablesPage(): ReactElement {
   const [streak, setStreak] = useState<number>(0);
   const [total, setTotal] = useState<number>(0);
   const [elapsed, setElapsed] = useState<number>(0);
+  const [wrongLogged, setWrongLogged] = useState<boolean>(false);
 
   const inputRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
   const questionStartTime = useRef<number>(Date.now());
@@ -265,6 +267,7 @@ export function TimesTablesPage(): ReactElement {
   useEffect(() => {
     questionStartTime.current = Date.now();
     setElapsed(0);
+    setWrongLogged(false);
     inputRef.current?.focus();
   }, [question]);
 
@@ -322,11 +325,18 @@ export function TimesTablesPage(): ReactElement {
     const guess = parseInt(val, 10);
     if (isNaN(guess) || val === "" || guess !== question.answer) return;
 
-    recordTime(`${question.table}×${question.multiplier}`, Date.now() - questionStartTime.current);
+    const ms = Date.now() - questionStartTime.current;
+    recordTime(`${question.table}×${question.multiplier}`, ms);
     setStatus("correct");
     setScore((s) => s + 1);
     setStreak((s) => s + 1);
     setTotal((t) => t + 1);
+    recordAttempt({
+      factId: factId("mul", question.table, question.multiplier),
+      domain: "mul",
+      correct: !wrongLogged,
+      ms,
+    });
     advanceQuestion();
   }
 
@@ -339,6 +349,15 @@ export function TimesTablesPage(): ReactElement {
       setStatus("wrong");
       setStreak(0);
       setTotal((t) => t + 1);
+      if (!wrongLogged) {
+        setWrongLogged(true);
+        recordAttempt({
+          factId: factId("mul", question.table, question.multiplier),
+          domain: "mul",
+          correct: false,
+          ms: Date.now() - questionStartTime.current,
+        });
+      }
       wrongTimerRef.current = setTimeout(() => {
         setInput("");
         setStatus("idle");

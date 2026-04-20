@@ -31,6 +31,7 @@ import { Leaderboard } from "../components/drill/Leaderboard";
 import type { LeaderboardEntry } from "../components/drill/Leaderboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { formatTime } from "../utils/formatTime";
+import { factId, recordAttempt } from "../progress/profileStore";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -496,6 +497,7 @@ export function AdditionPractice(): ReactElement {
   const [streak, setStreak] = useState<number>(0);
   const [total, setTotal] = useState<number>(0);
   const [elapsed, setElapsed] = useState<number>(0);
+  const [wrongLogged, setWrongLogged] = useState<boolean>(false);
 
   // --- Refs -----------------------------------------------------------------
 
@@ -530,6 +532,7 @@ export function AdditionPractice(): ReactElement {
   useEffect(() => {
     questionStartTime.current = Date.now();
     setElapsed(0);
+    setWrongLogged(false);
     if (!showConfig) inputRef.current?.focus();
   }, [question, showConfig]);
 
@@ -613,11 +616,18 @@ export function AdditionPractice(): ReactElement {
     const guess = parseInt(val, 10);
     if (isNaN(guess) || val === "" || guess !== question.answer) return;
 
-    recordTime(`${question.a}+${question.b}`, Date.now() - questionStartTime.current);
+    const ms = Date.now() - questionStartTime.current;
+    recordTime(`${question.a}+${question.b}`, ms);
     setStatus("correct");
     setScore((s) => s + 1);
     setStreak((s) => s + 1);
     setTotal((t) => t + 1);
+    recordAttempt({
+      factId: factId("add", question.a, question.b),
+      domain: "add",
+      correct: !wrongLogged,
+      ms,
+    });
     advanceQuestion();
   }
 
@@ -636,6 +646,15 @@ export function AdditionPractice(): ReactElement {
       setStatus("wrong");
       setStreak(0);
       setTotal((t) => t + 1);
+      if (!wrongLogged) {
+        setWrongLogged(true);
+        recordAttempt({
+          factId: factId("add", question.a, question.b),
+          domain: "add",
+          correct: false,
+          ms: Date.now() - questionStartTime.current,
+        });
+      }
       wrongTimerRef.current = setTimeout(() => {
         setInput("");
         setStatus("idle");
