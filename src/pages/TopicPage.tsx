@@ -113,12 +113,21 @@ export function TopicPage(): ReactElement {
 
             {/* CTA row */}
             <div className="mt-10 flex flex-wrap gap-3 pt-8 border-t border-slate-200/80 dark:border-slate-800/80">
-              <Link
-                to="/practice"
-                className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-200/50 hover:bg-violet-700 transition-colors dark:shadow-violet-900/30"
-              >
-                Try addition practice
-              </Link>
+              {topic.slug === "calculus-intro" ? (
+                <Link
+                  to="/calculus"
+                  className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-200/50 hover:bg-violet-700 transition-colors dark:shadow-violet-900/30"
+                >
+                  Open the calculus toolkit
+                </Link>
+              ) : (
+                <Link
+                  to="/practice"
+                  className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-200/50 hover:bg-violet-700 transition-colors dark:shadow-violet-900/30"
+                >
+                  Try addition practice
+                </Link>
+              )}
               <Link
                 to="/topics"
                 className="inline-flex items-center rounded-xl border border-slate-200/80 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"

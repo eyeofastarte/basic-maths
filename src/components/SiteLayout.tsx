@@ -11,6 +11,7 @@ const NAV_ITEMS: { to: string; label: string; end?: boolean }[] = [
   { to: "/", label: "Home", end: true },
   { to: "/practice", label: "Addition" },
   { to: "/times-tables", label: "Times Tables" },
+  { to: "/calculus", label: "Calculus" },
   { to: "/free-games", label: "Free Games" },
   { to: "/topics", label: "Topics" },
   { to: "/years", label: "Years 1–12" },
@@ -165,6 +166,9 @@ export function SiteLayout(): ReactElement {
                   <Link to="/free-games" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
                     Free Games
                   </Link>
+                  <Link to="/calculus" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
+                    Calculus
+                  </Link>
                 </div>
               </div>
               <div>
@@ -177,6 +181,9 @@ export function SiteLayout(): ReactElement {
                   </Link>
                   <Link to="/years" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
                     Years 1–12
+                  </Link>
+                  <Link to="/calculus/grapher" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
+                    Calculus grapher
                   </Link>
                 </div>
               </div>
