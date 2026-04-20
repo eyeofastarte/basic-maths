@@ -9,12 +9,13 @@ import { ThemeToggle } from "./ThemeToggle";
 /** Primary navigation items shared by desktop and mobile menus. */
 const NAV_ITEMS: { to: string; label: string; end?: boolean }[] = [
   { to: "/", label: "Home", end: true },
-  { to: "/practice", label: "Addition" },
-  { to: "/times-tables", label: "Times Tables" },
+  { to: "/me", label: "Your maths" },
+  { to: "/review", label: "Review" },
+  { to: "/practice", label: "Drills" },
+  { to: "/algebra", label: "Algebra" },
+  { to: "/trigonometry", label: "Trigonometry" },
   { to: "/calculus", label: "Calculus" },
-  { to: "/free-games", label: "Free Games" },
   { to: "/topics", label: "Topics" },
-  { to: "/years", label: "Years 1–12" },
 ];
 
 /**
@@ -160,14 +161,20 @@ export function SiteLayout(): ReactElement {
                   <Link to="/practice" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
                     Addition
                   </Link>
+                  <Link to="/subtraction" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
+                    Subtraction
+                  </Link>
                   <Link to="/times-tables" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
                     Times Tables
                   </Link>
-                  <Link to="/free-games" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
-                    Free Games
+                  <Link to="/division" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
+                    Division
                   </Link>
-                  <Link to="/calculus" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
-                    Calculus
+                  <Link to="/review" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
+                    Daily review
+                  </Link>
+                  <Link to="/me" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
+                    Your dashboard
                   </Link>
                 </div>
               </div>
@@ -176,14 +183,20 @@ export function SiteLayout(): ReactElement {
                   Learn
                 </p>
                 <div className="flex flex-col gap-2">
+                  <Link to="/algebra" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
+                    Algebra toolkit
+                  </Link>
+                  <Link to="/trigonometry" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
+                    Trigonometry
+                  </Link>
+                  <Link to="/calculus" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
+                    Calculus
+                  </Link>
                   <Link to="/topics" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
                     Topic guides
                   </Link>
                   <Link to="/years" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
                     Years 1–12
-                  </Link>
-                  <Link to="/calculus/grapher" className="text-slate-500 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-400 transition-colors">
-                    Calculus grapher
                   </Link>
                 </div>
               </div>

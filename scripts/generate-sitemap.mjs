@@ -51,6 +51,38 @@ if (CALCULUS_SLUGS.length === 0) {
   );
 }
 
+const algebraContentSrc = readFileSync(
+  join(root, "src", "content", "algebraContent.ts"),
+  "utf8"
+);
+
+/** @type {string[]} */
+const ALGEBRA_SLUGS = [
+  ...algebraContentSrc.matchAll(/slug:\s*"([^"]+)"/g),
+].map((m) => m[1]);
+
+if (ALGEBRA_SLUGS.length === 0) {
+  throw new Error(
+    "generate-sitemap: no algebra tool slugs found in algebraContent.ts"
+  );
+}
+
+const trigContentSrc = readFileSync(
+  join(root, "src", "content", "trigContent.ts"),
+  "utf8"
+);
+
+/** @type {string[]} */
+const TRIG_SLUGS = [
+  ...trigContentSrc.matchAll(/slug:\s*"([^"]+)"/g),
+].map((m) => m[1]);
+
+if (TRIG_SLUGS.length === 0) {
+  throw new Error(
+    "generate-sitemap: no trig tool slugs found in trigContent.ts"
+  );
+}
+
 // ---------------------------------------------------------------------------
 // URL list
 // ---------------------------------------------------------------------------
@@ -58,9 +90,15 @@ if (CALCULUS_SLUGS.length === 0) {
 const STATIC_PATHS = [
   "",
   "/practice",
-  "/free-games",
+  "/subtraction",
   "/times-tables",
+  "/division",
+  "/me",
+  "/review",
+  "/free-games",
   "/calculus",
+  "/algebra",
+  "/trigonometry",
   "/topics",
   "/years",
 ];
@@ -77,12 +115,28 @@ const urls = [
     priority:
       p === ""
         ? "1.0"
-        : p === "/free-games" || p === "/times-tables" || p === "/calculus"
+        : p === "/free-games" ||
+          p === "/times-tables" ||
+          p === "/calculus" ||
+          p === "/algebra" ||
+          p === "/trigonometry" ||
+          p === "/me" ||
+          p === "/review"
         ? "0.9"
         : "0.8",
   })),
   ...CALCULUS_SLUGS.map((slug) => ({
     path: `/calculus/${slug}`,
+    changefreq: "weekly",
+    priority: "0.8",
+  })),
+  ...ALGEBRA_SLUGS.map((slug) => ({
+    path: `/algebra/${slug}`,
+    changefreq: "weekly",
+    priority: "0.8",
+  })),
+  ...TRIG_SLUGS.map((slug) => ({
+    path: `/trigonometry/${slug}`,
     changefreq: "weekly",
     priority: "0.8",
   })),
@@ -118,5 +172,5 @@ ${urls
 
 writeFileSync(join(root, "public", "sitemap.xml"), xml, "utf8");
 console.log(
-  `Wrote public/sitemap.xml (${TOPIC_SLUGS.length} topics, ${CALCULUS_SLUGS.length} calculus tools, ${urls.length} URLs total)`
+  `Wrote public/sitemap.xml (${TOPIC_SLUGS.length} topics, ${CALCULUS_SLUGS.length} calculus tools, ${ALGEBRA_SLUGS.length} algebra tools, ${TRIG_SLUGS.length} trig tools, ${urls.length} URLs total)`
 );
